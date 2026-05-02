@@ -1,0 +1,29 @@
+# CLion / JetBrains
+.idea/
+cmake-build-*/
+cmake-build-debug/
+cmake-build-release/
+
+# Executáveis e binários compilados
+*.exe
+*.out
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+main
+
+# Artefatos de sistema operativo
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Ficheiros de teste ou output (opcional)
+allocation.txt
