@@ -17,6 +17,7 @@ set(SOURCES
     src/main.cpp
     src/Menu.cpp
     src/Parser.cpp
+    src/WebBuilder.cpp
 )
 
 # Create the executable

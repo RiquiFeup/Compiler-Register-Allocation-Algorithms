@@ -21,8 +21,13 @@ struct ProgramPoint {
     bool isLastUse()  const { return marker == '-'; }
     bool isIntermed() const { return marker == '\0'; }
 
-    bool operator<(const ProgramPoint& o)  const { return line < o.line; }
-    bool operator==(const ProgramPoint& o) const { return line == o.line; }
+    bool operator<(const ProgramPoint& o)  const { 
+        if (line != o.line) return line < o.line;
+        return marker < o.marker;
+    }
+    bool operator==(const ProgramPoint& o) const { 
+        return line == o.line && marker == o.marker; 
+    }
 };
 
 /**
@@ -34,8 +39,8 @@ struct ProgramPoint {
  * → variable = "i",  points = [{9,'+'},{10,'\0'},{11,'\0'},{12,'-'}]
  */
 struct LiveRange {
-    std::string               variable; ///< Variable name  (e.g. "sum", "i", "t0")
-    std::vector<ProgramPoint> points;   ///< Points in file order
+    std::string             variable; ///< Variable name  (e.g. "sum", "i", "t0")
+    std::set<ProgramPoint>  points;   ///< Points in file order
 };
 
 /**
@@ -50,7 +55,7 @@ struct LiveRange {
 struct Web {
     int                       id       = 0;
     std::string               variable;
-    std::vector<ProgramPoint> points;    // para output ordenado com +/-
+    std::set<ProgramPoint>    points;    // para output ordenado com +/-
     std::set<int>             lineSet;   // para interferência em O(log N)
     int                       reg       = -1;
 
@@ -96,7 +101,7 @@ struct ParseResult {
  * @brief Outcome of one complete register-allocation run.
  */
 struct AllocationResult {
-    std::vector<Web> webs;             ///< Webs with final register (or spill) assignments
+    std::set<Web>    webs;             ///< Webs with final register (or spill) assignments
     int              registersUsed = 0; ///< Distinct physical registers actually used
     bool             feasible      = true; ///< false → some webs could not be coloured
 };

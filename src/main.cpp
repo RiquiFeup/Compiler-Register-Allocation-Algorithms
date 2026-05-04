@@ -6,6 +6,7 @@ using namespace std;
 #include "../include/Menu.h"
 #include "../include/DataTypes.h"
 #include "../src/Parser.h"
+#include "../include/WebBuilder.h"
 
 /**
  * @brief Program entry point.
@@ -45,8 +46,11 @@ int main(int argc, char* argv[])
             return 1;
         }
 
+        set<Web> webs = WebBuilder::buildWebs(data.liveRanges);
+
         cerr << "[INFO] " << data.liveRanges.size()
                   << " live-range(s) carregado(s).\n";
+        cerr << "[INFO] " << webs.size() << " webs construidos.\n";
         cerr << "[INFO] Registos disponiveis : " << data.config.registers << "\n";
 
         // Algorithm dispatch — algorithms to be wired once implemented

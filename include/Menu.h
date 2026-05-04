@@ -25,6 +25,7 @@ private:
     std::string rangesFile;   ///< Last successfully loaded ranges file path
     std::string configFile;   ///< Last successfully loaded config file path
     ParseResult data;         ///< All parsed data currently in memory
+    std::set<Web> webs;       ///< Constructed webs
 
 
     /** @brief Clears the terminal and prints the application header box. */
