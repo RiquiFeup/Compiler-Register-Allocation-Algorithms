@@ -4,6 +4,7 @@ using namespace std;
 #include <iostream>
 #include <fstream>
 #include <algorithm>
+#include "Parser.h"
 
 
 /**
@@ -45,9 +46,9 @@ void Menu::run()
  */
 void Menu::printHeader() const
 {
-    cout << "╔══════════════════════════════════════════════╗\n";
-    cout << "║    Compiler Register Allocation Tool  v1.0   ║\n";
-    cout << "╠══════════════════════════════════════════════╣\n";
+    cout << "+--------------------------------------------------+\n";
+    cout << "|    Compiler Register Allocation Tool  v1.0       |\n";
+    cout << "+--------------------------------------------------+\n";
 
     auto truncate = [](const string& s, size_t maxLen) -> string {
         if (s.size() <= maxLen) return s + string(maxLen - s.size(), ' ');
@@ -55,14 +56,14 @@ void Menu::printHeader() const
     };
 
     if (!rangesFile.empty()) {
-        cout << "║  Ranges : " << truncate(rangesFile, 35) << "║\n";
-        cout << "║  Config : " << truncate(configFile, 35) << "║\n";
+        cout << "|  Ranges : " << truncate(rangesFile, 37) << "|\n";
+        cout << "|  Config : " << truncate(configFile, 37) << "|\n";
     } else {
-        cout << "║  No input files loaded                       ║\n";
-        cout << "║                                              ║\n";
+        cout << "|  No input files loaded                           |\n";
+        cout << "|                                                  |\n";
     }
 
-    cout << "╚══════════════════════════════════════════════╝\n";
+    cout << "+--------------------------------------------------+\n";
 }
 
 /**
@@ -98,6 +99,8 @@ int Menu::showMainMenu() const
     return choice;
 }
 
+
+
 /** @brief Prints an error message followed by an Enter prompt. */
 void Menu::showError(const string& msg) const
 {
@@ -108,7 +111,7 @@ void Menu::showError(const string& msg) const
 /** @brief Prints a success checkmark (no blocking wait). */
 void Menu::showSuccess(const string& msg) const
 {
-    cout << "\n  [✓] " << msg << "\n";
+    cout << "\n  [V] " << msg << "\n";
 }
 
 /** @brief Prints a "not implemented" notice and waits for Enter. */
@@ -137,7 +140,7 @@ void Menu::waitEnter() const
 void Menu::handleLoadFiles()
 {
     printHeader();
-    cout << "  ── Load Input Files ───────────────────────────\n\n";
+    cout << "  -- Load Input Files --\n\n";
 
     string rFile, cFile;
 
@@ -147,16 +150,6 @@ void Menu::handleLoadFiles()
     cout << "  Config file path      : ";
     getline(cin, cFile);
 
-    ifstream inRanges(rFile);
-    ifstream inConfig(cFile);
-
-    if (!inRanges.is_open() || !inConfig.is_open()) {
-        showError("Failed to open one or both files. Check paths and format.");
-        return;
-    }
-
-    // --- TEMPORARY MOCK FOR TESTING ---
-    /*
     Parser      parser;
     ParseResult result = parser.parse(rFile, cFile);
 
@@ -165,15 +158,7 @@ void Menu::handleLoadFiles()
         return;
     }
 
-    // Commit
     data        = result;
-    */
-
-    data.success = true;
-    data.liveRanges.push_back({"mock_var", {{1, '+'}, {2, '\0'}, {3, '-'}}});
-    data.config.registers = 4;
-    data.config.algorithm = AlgorithmType::BASIC;
-
     rangesFile  = rFile;
     configFile  = cFile;
     dataLoaded  = true;
@@ -199,11 +184,11 @@ void Menu::handleShowData() const
     }
 
     printHeader();
-    cout << "  ── Live Ranges (" << data.liveRanges.size() << " entries) ─────────────────\n\n";
+    cout << "  -- Live Ranges (" << data.liveRanges.size() << " entries) --\n\n";
 
     // Print each raw live range
     for (const auto& lr : data.liveRanges) {
-        cout << "  " << lr.variable << "	" << ": ";
+        cout << "  " << lr.variable << ": ";
         for (size_t i = 0; i < lr.points.size(); ++i) {
             const auto& p = lr.points[i];
             cout << p.line;
@@ -224,10 +209,10 @@ void Menu::handleShowData() const
         return "?";
     };
 
-    cout << "\n  ── Configuration ───────────────────────────────\n\n";
+    cout << "\n  -- Configuration --\n\n";
     cout << "  Registers  : " << data.config.registers << "\n";
     cout << "  Algorithm  : " << algoName(data.config.algorithm,
-                                               data.config.algorithmParam) << "\n";
+                                          data.config.algorithmParam) << "\n";
     cout << "  Output     : " << data.config.outputFile << "\n";
 
     waitEnter();
@@ -245,7 +230,7 @@ void Menu::handleBasicAllocation() const
 {
     if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
     printHeader();
-    cout << "  ── Basic Register Allocation (T2.1) ────────────\n";
+    cout << "  -- Basic Register Allocation (T2.1) --\n";
     showNotImplemented();
 }
 
@@ -262,7 +247,7 @@ void Menu::handleSpillingAllocation() const
 {
     if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
     printHeader();
-    cout << "  ── Allocation with Web Spilling (T2.2) ─────────\n";
+    cout << "  -- Allocation with Web Spilling (T2.2) --\n";
     cout << "  K = " << data.config.algorithmParam << "\n";
     showNotImplemented();
 }
@@ -279,7 +264,7 @@ void Menu::handleSplittingAllocation() const
 {
     if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
     printHeader();
-    cout << "  ── Allocation with Web Splitting (T2.3) ────────\n";
+    cout << "  -- Allocation with Web Splitting (T2.3) --\n";
     cout << "  K = " << data.config.algorithmParam << "\n";
     showNotImplemented();
 }
@@ -293,7 +278,7 @@ void Menu::handleFreeAllocation() const
 {
     if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
     printHeader();
-    cout << "  ── Free Allocation Algorithm (T2.4) ────────────\n";
+    cout << "  -- Free Allocation Algorithm (T2.4) --\n";
     showNotImplemented();
 }
 
@@ -309,7 +294,7 @@ void Menu::handleFreeAllocation() const
  * @complexity O(W * P) where W = number of webs, P = max points per web.
  */
 void Menu::writeOutput(const AllocationResult& result,
-                        const string& filename) const
+                       const string& filename) const
 {
     ofstream out(filename);
     if (!out.is_open()) {
@@ -317,7 +302,7 @@ void Menu::writeOutput(const AllocationResult& result,
         return;
     }
 
-    // ── Section 1: webs ──────────────────────────────────────────────────
+    // Section 1: webs
     out << "# Total number of webs followed by the listing of the program points of each one\n";
     out << "# program points in each web are sorted in ascending order\n";
     out << "webs: " << result.webs.size() << "\n";
@@ -337,7 +322,7 @@ void Menu::writeOutput(const AllocationResult& result,
         out << "\n";
     }
 
-    // ── Section 2: register assignment ───────────────────────────────────
+    // Section 2: register assignment
     out << "# Total number of registers used, followed by assignment to webs\n";
     out << "registers: " << result.registersUsed << "\n";
 
