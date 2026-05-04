@@ -4,6 +4,9 @@ cmake-build-*/
 cmake-build-debug/
 cmake-build-release/
 
+# CMake build directory
+build/
+
 # Executáveis e binários compilados
 *.exe
 *.out
