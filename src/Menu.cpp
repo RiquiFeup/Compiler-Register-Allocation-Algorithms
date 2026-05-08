@@ -5,6 +5,8 @@ using namespace std;
 #include <fstream>
 #include <algorithm>
 #include "Parser.h"
+#include "../include/WebBuilder.h"
+#include "../include/InterferenceGraph.h"
 
 
 /**
@@ -161,11 +163,12 @@ void Menu::handleLoadFiles()
     data        = result;
     rangesFile  = rFile;
     configFile  = cFile;
+    webs        = WebBuilder::buildWebs(data.liveRanges);
     dataLoaded  = true;
 
     showSuccess("Loaded " + to_string(data.liveRanges.size()) +
-                " live-range entries.  Registers: " +
-                to_string(data.config.registers) + ".");
+                " live-range entries. Built " + to_string(webs.size()) +
+                " webs. Registers: " + to_string(data.config.registers) + ".");
     waitEnter();
 }
 
@@ -189,11 +192,24 @@ void Menu::handleShowData() const
     // Print each raw live range
     for (const auto& lr : data.liveRanges) {
         cout << "  " << lr.variable << ": ";
-        for (size_t i = 0; i < lr.points.size(); ++i) {
-            const auto& p = lr.points[i];
-            cout << p.line;
-            if (p.marker != '\0') cout << p.marker;
+        auto it = lr.points.begin();
+        for (size_t i = 0; i < lr.points.size(); ++i, ++it) {
+            cout << it->line;
+            if (it->marker != '\0') cout << it->marker;
             if (i + 1 < lr.points.size()) cout << ", ";
+        }
+        cout << "\n";
+    }
+
+    cout << "\n  -- Constructed Webs (" << webs.size() << " webs) --\n\n";
+    for (const auto& w : webs) {
+        cout << "  web" << w.id << " (" << w.variable << "): ";
+        
+        auto it = w.points.begin();
+        for (size_t i = 0; i < w.points.size(); ++i, ++it) {
+            cout << it->line;
+            if (it->marker != '\0') cout << it->marker;
+            if (i + 1 < w.points.size()) cout << ", ";
         }
         cout << "\n";
     }
@@ -231,6 +247,11 @@ void Menu::handleBasicAllocation() const
     if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
     printHeader();
     cout << "  -- Basic Register Allocation (T2.1) --\n";
+
+    InterferenceGraph ig(webs);
+    ig.print();
+
+    // TODO (T2.1): greedy graph-colouring goes here
     showNotImplemented();
 }
 
@@ -310,14 +331,11 @@ void Menu::writeOutput(const AllocationResult& result,
     for (const auto& w : result.webs) {
         out << "web" << w.id << ": ";
 
-        // Sort a copy of the points by line number for the output
-        vector<ProgramPoint> sorted = w.points;
-        sort(sorted.begin(), sorted.end());
-
-        for (size_t i = 0; i < sorted.size(); ++i) {
-            out << sorted[i].line;
-            if (sorted[i].marker != '\0') out << sorted[i].marker;
-            if (i + 1 < sorted.size()) out << ",";
+        auto it = w.points.begin();
+        for (size_t i = 0; i < w.points.size(); ++i, ++it) {
+            out << it->line;
+            if (it->marker != '\0') out << it->marker;
+            if (i + 1 < w.points.size()) out << ",";
         }
         out << "\n";
     }

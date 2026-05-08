@@ -109,7 +109,7 @@ void Parser::parseRangeLine(const string& line, ParseResult& res) const {
             continue;
         }
 
-        lr.points.push_back(pp);
+        lr.points.insert(pp);
     }
 
     if (lr.points.empty()) {
