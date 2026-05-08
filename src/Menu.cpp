@@ -6,6 +6,7 @@ using namespace std;
 #include <algorithm>
 #include "Parser.h"
 #include "../include/WebBuilder.h"
+#include "../include/InterferenceGraph.h"
 
 
 /**
@@ -246,6 +247,11 @@ void Menu::handleBasicAllocation() const
     if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
     printHeader();
     cout << "  -- Basic Register Allocation (T2.1) --\n";
+
+    InterferenceGraph ig(webs);
+    ig.print();
+
+    // TODO (T2.1): greedy graph-colouring goes here
     showNotImplemented();
 }
 

@@ -26,7 +26,7 @@ static void mergeWebs(Web& w1, const Web& w2) {
     w1.points.insert(w2.points.begin(), w2.points.end());
 }
 
-set<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
+vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
     // 1. Group LiveRanges by variable
     map<string, vector<Web>> varsToWebs;
 
@@ -72,13 +72,11 @@ set<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
         }
     }
 
-    // 3. Assign IDs to the final webs and put them in a set
-    set<Web> resultSet;
+    // 3. Assign sequential IDs (0-based) — enables O(1) access via webs[id]
     int nextId = 0;
     for (auto& w : finalWebs) {
         w.id = nextId++;
-        resultSet.insert(w);
     }
 
-    return resultSet;
+    return finalWebs;
 }

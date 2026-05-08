@@ -18,6 +18,7 @@ set(SOURCES
     src/Menu.cpp
     src/Parser.cpp
     src/WebBuilder.cpp
+    src/InterferenceGraph.cpp
 )
 
 # Create the executable

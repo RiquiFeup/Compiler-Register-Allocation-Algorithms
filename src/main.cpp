@@ -7,6 +7,7 @@ using namespace std;
 #include "../include/DataTypes.h"
 #include "../src/Parser.h"
 #include "../include/WebBuilder.h"
+#include "../include/InterferenceGraph.h"
 
 /**
  * @brief Program entry point.
@@ -46,7 +47,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        set<Web> webs = WebBuilder::buildWebs(data.liveRanges);
+        vector<Web> webs = WebBuilder::buildWebs(data.liveRanges);
 
         cerr << "[INFO] " << data.liveRanges.size()
                   << " live-range(s) carregado(s).\n";
@@ -56,7 +57,11 @@ int main(int argc, char* argv[])
         // Algorithm dispatch — algorithms to be wired once implemented
         switch (data.config.algorithm) {
             case AlgorithmType::BASIC:
-                cerr << "[TODO] Basic allocation (T2.1) not yet implemented.\n";
+                {
+                    InterferenceGraph ig(webs);
+                    ig.print();
+                    cerr << "[TODO] Greedy colouring (T2.1) not yet implemented.\n";
+                }
                 break;
             case AlgorithmType::SPILLING:
                 cerr << "[TODO] Spilling allocation (T2.2) not yet implemented."
