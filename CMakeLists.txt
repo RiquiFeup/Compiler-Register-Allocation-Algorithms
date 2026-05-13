@@ -19,6 +19,7 @@ set(SOURCES
     src/Parser.cpp
     src/WebBuilder.cpp
     src/InterferenceGraph.cpp
+    src/ColorGraph.cpp
 )
 
 # Create the executable

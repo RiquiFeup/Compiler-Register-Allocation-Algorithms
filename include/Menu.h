@@ -3,6 +3,7 @@
 
 #include <string>
 #include "DataTypes.h"
+#include "ColorGraph.h"
 
 /**
  * @brief Drives the interactive command-line interface and dispatches all
@@ -18,6 +19,27 @@ public:
 
     /** @brief Starts the interactive event loop (blocks until the user exits). */
     void run();
+
+    // ── Output helpers (also used by batch mode in main.cpp) ──────────────
+
+    /**
+     * @brief Writes the allocation result to a plain-text file following the
+     *        format specified in the project description (Figures 11 & 12).
+     * @param result    Allocation to serialise.
+     * @param filename  Destination file path.
+     */
+    void writeOutput(const AllocationResult& result,
+                     const std::string& filename) const;
+
+    /**
+     * @brief Pretty-prints an allocation result to stdout.
+     *
+     * Mirrors the file format but adds spacing and colour labels for
+     * readability in the interactive menu.
+     *
+     * @param result  Allocation to display.
+     */
+    void printAllocationResult(const AllocationResult& result) const;
 
 private:
 
@@ -65,7 +87,6 @@ private:
 
     /**
      * @brief [T2.1] Greedy graph-coloring register allocation (basic).
-     *        Not implemented yet → shows stub message.
      */
     void handleBasicAllocation() const;
 
@@ -86,16 +107,6 @@ private:
      *        Not implemented yet → shows stub message.
      */
     void handleFreeAllocation() const;
-
-
-    /**
-     * @brief Writes the allocation result to a plain-text file following the
-     *        format specified in the project description
-     * @param result    Allocation to serialise.
-     * @param filename  Destination file path.
-     */
-    void writeOutput(const AllocationResult& result,
-                     const std::string& filename) const;
 };
 
 #endif // MENU_H

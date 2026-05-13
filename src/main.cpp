@@ -8,6 +8,7 @@ using namespace std;
 #include "../src/Parser.h"
 #include "../include/WebBuilder.h"
 #include "../include/InterferenceGraph.h"
+#include "../include/ColorGraph.h"
 
 /**
  * @brief Program entry point.
@@ -54,13 +55,23 @@ int main(int argc, char* argv[])
         cerr << "[INFO] " << webs.size() << " webs construidos.\n";
         cerr << "[INFO] Registos disponiveis : " << data.config.registers << "\n";
 
-        // Algorithm dispatch — algorithms to be wired once implemented
+        // Algorithm dispatch
         switch (data.config.algorithm) {
             case AlgorithmType::BASIC:
                 {
                     InterferenceGraph ig(webs);
                     ig.print();
-                    cerr << "[TODO] Greedy colouring (T2.1) not yet implemented.\n";
+                    AllocationResult result =
+                        ColorGraph::colorGraph(webs, ig, data.config.registers);
+                    Menu menu;
+                    menu.writeOutput(result, outputFile);
+                    if (!result.feasible)
+                        cerr << "[AVISO] Register allocation was not feasible with "
+                             << data.config.registers
+                             << " register(s). Some webs assigned to memory.\n";
+                    else
+                        cerr << "[INFO] Allocation successful. "
+                             << result.registersUsed << " register(s) used.\n";
                 }
                 break;
             case AlgorithmType::SPILLING:
