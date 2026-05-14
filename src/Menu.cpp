@@ -7,6 +7,7 @@ using namespace std;
 #include "Parser.h"
 #include "../include/WebBuilder.h"
 #include "../include/InterferenceGraph.h"
+#include "../include/ColorGraph.h"
 
 
 /**
@@ -237,10 +238,10 @@ void Menu::handleShowData() const
 /**
  * @brief [T2.1] Greedy graph-coloring register allocation.
  *
- * Will build the interference graph from the loaded webs and apply the
- * greedy coloring algorithm described in Figure 9 of the project spec.
+ * Builds the interference graph, runs ColorGraph::colorGraph, prints the
+ * result to the terminal, and writes the output file.
  *
- * @note Not implemented yet.
+ * @complexity O(W² · N) — dominated by ColorGraph::colorGraph.
  */
 void Menu::handleBasicAllocation() const
 {
@@ -251,8 +252,18 @@ void Menu::handleBasicAllocation() const
     InterferenceGraph ig(webs);
     ig.print();
 
-    // TODO (T2.1): greedy graph-colouring goes here
-    showNotImplemented();
+    AllocationResult result = ColorGraph::colorGraph(webs, ig, data.config.registers);
+
+    if (!result.feasible) {
+        cerr << "[AVISO] Register allocation was not feasible with "
+             << data.config.registers << " register(s). "
+             << "Some webs assigned to memory.\n";
+    }
+
+    printAllocationResult(result);
+    writeOutput(result, data.config.outputFile);
+    showSuccess("Output written to: " + data.config.outputFile);
+    waitEnter();
 }
 
 /**
@@ -301,6 +312,49 @@ void Menu::handleFreeAllocation() const
     printHeader();
     cout << "  -- Free Allocation Algorithm (T2.4) --\n";
     showNotImplemented();
+}
+
+/**
+ * @brief Pretty-prints an AllocationResult to stdout for the interactive menu.
+ *
+ * Mirrors the file format (spec Figures 11 & 12) with extra labels and
+ * spacing for human readability.  Shows each web's variable name alongside
+ * the assigned register (or "M" for spilled webs).
+ *
+ * @param result  The allocation to display.
+ * @complexity O(W * P)
+ */
+void Menu::printAllocationResult(const AllocationResult& result) const
+{
+    cout << "\n  -- Allocation Result --\n\n";
+    cout << "  Webs: " << result.webs.size() << "\n";
+
+    for (const auto& w : result.webs) {
+        cout << "  web" << w.id << " (" << w.variable << "): ";
+        auto it = w.points.begin();
+        for (size_t i = 0; i < w.points.size(); ++i, ++it) {
+            cout << it->line;
+            if (it->marker != '\0') cout << it->marker;
+            if (i + 1 < w.points.size()) cout << ",";
+        }
+        cout << "\n";
+    }
+
+    cout << "\n  Registers used: " << result.registersUsed << "\n";
+    for (const auto& w : result.webs) {
+        cout << "  ";
+        if (w.isSpilled())
+            cout << "M  <- web" << w.id << " (" << w.variable << ")\n";
+        else
+            cout << "r" << w.reg << " <- web" << w.id
+                 << " (" << w.variable << ")\n";
+    }
+
+    if (!result.feasible)
+        cout << "\n  [!] Allocation INFEASIBLE: all webs assigned to memory.\n";
+    else
+        cout << "\n  [V] Allocation successful.\n";
+    cout << "\n";
 }
 
 /**
