@@ -1,14 +1,17 @@
 #include "../include/Menu.h"
 
-using namespace std;
 #include <iostream>
 #include <fstream>
 #include <algorithm>
-#include "Parser.h"
+#include "../include/Parser.h"
 #include "../include/WebBuilder.h"
 #include "../include/InterferenceGraph.h"
 #include "../include/ColorGraph.h"
+#include "../include/WebSplitting.h"
+#include <climits>
+#include <vector>
 
+using namespace std;
 
 /**
  * @brief Initialises the Menu to its clean state (no data loaded).
@@ -23,22 +26,36 @@ Menu::Menu() : dataLoaded(false), rangesFile(""), configFile("") {}
  */
 void Menu::run()
 {
-    while (true) {
+    while (true)
+    {
         printHeader();
         int choice = showMainMenu();
 
-        switch (choice) {
-            case 1: handleLoadFiles();          break;
-            case 2: handleShowData();           break;
-            case 3: handleBasicAllocation();    break;
-            case 4: handleSpillingAllocation(); break;
-            case 5: handleSplittingAllocation();break;
-            case 6: handleFreeAllocation();     break;
-            case 0:
-                cout << "\n  Goodbye!\n\n";
-                return;
-            default:
-                showError("Invalid option. Please try again.");
+        switch (choice)
+        {
+        case 1:
+            handleLoadFiles();
+            break;
+        case 2:
+            handleShowData();
+            break;
+        case 3:
+            handleBasicAllocation();
+            break;
+        case 4:
+            handleSpillingAllocation();
+            break;
+        case 5:
+            handleSplittingAllocation();
+            break;
+        case 6:
+            handleFreeAllocation();
+            break;
+        case 0:
+            cout << "\n  Goodbye!\n\n";
+            return;
+        default:
+            showError("Invalid option. Please try again.");
         }
     }
 }
@@ -53,15 +70,20 @@ void Menu::printHeader() const
     cout << "|    Compiler Register Allocation Tool  v1.0       |\n";
     cout << "+--------------------------------------------------+\n";
 
-    auto truncate = [](const string& s, size_t maxLen) -> string {
-        if (s.size() <= maxLen) return s + string(maxLen - s.size(), ' ');
+    auto truncate = [](const string &s, size_t maxLen) -> string
+    {
+        if (s.size() <= maxLen)
+            return s + string(maxLen - s.size(), ' ');
         return "..." + s.substr(s.size() - (maxLen - 3));
     };
 
-    if (!rangesFile.empty()) {
+    if (!rangesFile.empty())
+    {
         cout << "|  Ranges : " << truncate(rangesFile, 37) << "|\n";
         cout << "|  Config : " << truncate(configFile, 37) << "|\n";
-    } else {
+    }
+    else
+    {
         cout << "|  No input files loaded                           |\n";
         cout << "|                                                  |\n";
     }
@@ -91,7 +113,8 @@ int Menu::showMainMenu() const
     cout << "\n  > ";
 
     int choice;
-    if (!(cin >> choice)) {
+    if (!(cin >> choice))
+    {
         cin.clear();
         string dummy;
         getline(cin, dummy); // clear bad input
@@ -102,17 +125,15 @@ int Menu::showMainMenu() const
     return choice;
 }
 
-
-
 /** @brief Prints an error message followed by an Enter prompt. */
-void Menu::showError(const string& msg) const
+void Menu::showError(const string &msg) const
 {
     cout << "\n  [!] " << msg << "\n";
     waitEnter();
 }
 
 /** @brief Prints a success checkmark (no blocking wait). */
-void Menu::showSuccess(const string& msg) const
+void Menu::showSuccess(const string &msg) const
 {
     cout << "\n  [V] " << msg << "\n";
 }
@@ -153,19 +174,20 @@ void Menu::handleLoadFiles()
     cout << "  Config file path      : ";
     getline(cin, cFile);
 
-    Parser      parser;
+    Parser parser;
     ParseResult result = parser.parse(rFile, cFile);
 
-    if (!result.success) {
+    if (!result.success)
+    {
         showError("Failed to parse one or both files. Check paths and format.");
         return;
     }
 
-    data        = result;
-    rangesFile  = rFile;
-    configFile  = cFile;
-    webs        = WebBuilder::buildWebs(data.liveRanges);
-    dataLoaded  = true;
+    data = result;
+    rangesFile = rFile;
+    configFile = cFile;
+    webs = WebBuilder::buildWebs(data.liveRanges);
+    dataLoaded = true;
 
     showSuccess("Loaded " + to_string(data.liveRanges.size()) +
                 " live-range entries. Built " + to_string(webs.size()) +
@@ -182,7 +204,8 @@ void Menu::handleLoadFiles()
  */
 void Menu::handleShowData() const
 {
-    if (!dataLoaded) {
+    if (!dataLoaded)
+    {
         showError("No data loaded. Use option [1] first.");
         return;
     }
@@ -191,47 +214,42 @@ void Menu::handleShowData() const
     cout << "  -- Live Ranges (" << data.liveRanges.size() << " entries) --\n\n";
 
     // Print each raw live range
-    for (const auto& lr : data.liveRanges) {
+    for (const auto &lr : data.liveRanges)
+    {
         cout << "  " << lr.variable << ": ";
         auto it = lr.points.begin();
-        for (size_t i = 0; i < lr.points.size(); ++i, ++it) {
+        for (size_t i = 0; i < lr.points.size(); ++i, ++it)
+        {
             cout << it->line;
-            if (it->marker != '\0') cout << it->marker;
-            if (i + 1 < lr.points.size()) cout << ", ";
+            if (it->marker != '\0')
+                cout << it->marker;
+            if (i + 1 < lr.points.size())
+                cout << ", ";
         }
         cout << "\n";
     }
 
     cout << "\n  -- Constructed Webs (" << webs.size() << " webs) --\n\n";
-    for (const auto& w : webs) {
+    for (const auto &w : webs)
+    {
         cout << "  web" << w.id << " (" << w.variable << "): ";
-        
+
         auto it = w.points.begin();
-        for (size_t i = 0; i < w.points.size(); ++i, ++it) {
+        for (size_t i = 0; i < w.points.size(); ++i, ++it)
+        {
             cout << it->line;
-            if (it->marker != '\0') cout << it->marker;
-            if (i + 1 < w.points.size()) cout << ", ";
+            if (it->marker != '\0')
+                cout << it->marker;
+            if (i + 1 < w.points.size())
+                cout << ", ";
         }
         cout << "\n";
     }
 
-    // Config summary
-    auto algoName = [](AlgorithmType a, int k) -> string {
-        switch (a) {
-            case AlgorithmType::BASIC:    return "basic";
-            case AlgorithmType::SPILLING: return "spilling, K=" + to_string(k);
-            case AlgorithmType::SPLITTING:return "splitting, K=" + to_string(k);
-            case AlgorithmType::FREE:     return "free";
-        }
-        return "?";
-    };
-
     cout << "\n  -- Configuration --\n\n";
     cout << "  Registers  : " << data.config.registers << "\n";
-    cout << "  Algorithm  : " << algoName(data.config.algorithm,
-                                          data.config.algorithmParam) << "\n";
-    cout << "  Output     : " << data.config.outputFile << "\n";
-
+    cout << "  Algorithm  : " << algorithmToString(data.config.algorithm, data.config.algorithmParam) << "\n";
+    cout << "  Output file: " << data.config.outputFile << "\n";
     waitEnter();
 }
 
@@ -245,7 +263,11 @@ void Menu::handleShowData() const
  */
 void Menu::handleBasicAllocation() const
 {
-    if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
+    if (!dataLoaded)
+    {
+        showError("No data loaded. Use option [1] first.");
+        return;
+    }
     printHeader();
     cout << "  -- Basic Register Allocation (T2.1) --\n";
 
@@ -254,8 +276,9 @@ void Menu::handleBasicAllocation() const
 
     AllocationResult result = ColorGraph::colorGraph(webs, ig, data.config.registers);
 
-    if (!result.feasible) {
-        cerr << "[AVISO] Register allocation was not feasible with "
+    if (!result.feasible)
+    {
+        cerr << "Warning: Register allocation was not feasible with "
              << data.config.registers << " register(s). "
              << "Some webs assigned to memory.\n";
     }
@@ -277,7 +300,11 @@ void Menu::handleBasicAllocation() const
  */
 void Menu::handleSpillingAllocation() const
 {
-    if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
+    if (!dataLoaded)
+    {
+        showError("No data loaded. Use option [1] first.");
+        return;
+    }
     printHeader();
     cout << "  -- Allocation with Web Spilling (T2.2) --\n";
     cout << "  K = " << data.config.algorithmParam << "\n";
@@ -289,16 +316,44 @@ void Menu::handleSpillingAllocation() const
  *
  * When basic coloring fails, this variant splits up to K webs at chosen
  * program points, reduces interference graph connectivity, and retries.
- *
- * @note Not implemented yet.
  */
 void Menu::handleSplittingAllocation() const
 {
-    if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
+    if (!dataLoaded)
+    {
+        showError("No data loaded. Use option [1] first.");
+        return;
+    }
     printHeader();
     cout << "  -- Allocation with Web Splitting (T2.3) --\n";
-    cout << "  K = " << data.config.algorithmParam << "\n";
-    showNotImplemented();
+
+    InterferenceGraph ig(webs);
+    ig.print();
+
+    const int N = data.config.registers;
+    const int K = data.config.algorithmParam;
+
+    AllocationResult result = WebSplitting::allocateWithSplitting(webs, N, K);
+
+    if (!result.splits.empty())
+    {
+        cout << "\n  -- Splits performed --\n";
+        for (const auto &event : result.splits)
+            cout << "  Split web" << event.originalId << " (" << event.originalVariable
+                 << ") at line " << event.cutLine << " -> "
+                 << event.originalVariable << "_A, "
+                 << event.originalVariable << "_B\n";
+    }
+
+    printAllocationResult(result);
+    writeOutput(result, data.config.outputFile);
+
+    if (result.feasible)
+        showSuccess("Output written to: " + data.config.outputFile);
+    else
+        cout << "\n  [!] Allocation INFEASIBLE after " << K << " split(s).\n";
+
+    waitEnter();
 }
 
 /**
@@ -308,7 +363,11 @@ void Menu::handleSplittingAllocation() const
  */
 void Menu::handleFreeAllocation() const
 {
-    if (!dataLoaded) { showError("No data loaded. Use option [1] first."); return; }
+    if (!dataLoaded)
+    {
+        showError("No data loaded. Use option [1] first.");
+        return;
+    }
     printHeader();
     cout << "  -- Free Allocation Algorithm (T2.4) --\n";
     showNotImplemented();
@@ -324,24 +383,18 @@ void Menu::handleFreeAllocation() const
  * @param result  The allocation to display.
  * @complexity O(W * P)
  */
-void Menu::printAllocationResult(const AllocationResult& result) const
+void Menu::printAllocationResult(const AllocationResult &result) const
 {
     cout << "\n  -- Allocation Result --\n\n";
     cout << "  Webs: " << result.webs.size() << "\n";
 
-    for (const auto& w : result.webs) {
-        cout << "  web" << w.id << " (" << w.variable << "): ";
-        auto it = w.points.begin();
-        for (size_t i = 0; i < w.points.size(); ++i, ++it) {
-            cout << it->line;
-            if (it->marker != '\0') cout << it->marker;
-            if (i + 1 < w.points.size()) cout << ",";
-        }
-        cout << "\n";
-    }
+    for (const auto &w : result.webs)
+        cout << "  web" << w.id << " (" << w.variable << "): "
+             << w.getPointsAsString() << "\n";
 
     cout << "\n  Registers used: " << result.registersUsed << "\n";
-    for (const auto& w : result.webs) {
+    for (const auto &w : result.webs)
+    {
         cout << "  ";
         if (w.isSpilled())
             cout << "M  <- web" << w.id << " (" << w.variable << ")\n";
@@ -368,12 +421,13 @@ void Menu::printAllocationResult(const AllocationResult& result) const
  * @param filename  Destination file path.
  * @complexity O(W * P) where W = number of webs, P = max points per web.
  */
-void Menu::writeOutput(const AllocationResult& result,
-                       const string& filename) const
+void Menu::writeOutput(const AllocationResult &result,
+                       const string &filename)
 {
     ofstream out(filename);
-    if (!out.is_open()) {
-        cerr << "[ERRO] Nao foi possivel escrever em '" << filename << "'\n";
+    if (!out.is_open())
+    {
+        cerr << "Error: Could not write to output file '" << filename << "'\n";
         return;
     }
 
@@ -382,29 +436,18 @@ void Menu::writeOutput(const AllocationResult& result,
     out << "# program points in each web are sorted in ascending order\n";
     out << "webs: " << result.webs.size() << "\n";
 
-    for (const auto& w : result.webs) {
-        out << "web" << w.id << ": ";
-
-        auto it = w.points.begin();
-        for (size_t i = 0; i < w.points.size(); ++i, ++it) {
-            out << it->line;
-            if (it->marker != '\0') out << it->marker;
-            if (i + 1 < w.points.size()) out << ",";
-        }
-        out << "\n";
-    }
+    for (const auto &w : result.webs)
+        out << "web" << w.id << ": " << w.getPointsAsString() << "\n";
 
     // Section 2: register assignment
     out << "# Total number of registers used, followed by assignment to webs\n";
     out << "registers: " << result.registersUsed << "\n";
 
-    for (const auto& w : result.webs) {
+    for (const auto &w : result.webs)
+    {
         if (w.isSpilled())
             out << "M: web" << w.id << "\n";
         else
             out << "r" << w.reg << ": web" << w.id << "\n";
     }
-
-    if (!result.feasible)
-        cerr << "[AVISO] Register allocation was not feasible with the provided register count.\n";
 }
