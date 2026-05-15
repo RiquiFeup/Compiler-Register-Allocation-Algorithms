@@ -10,45 +10,37 @@
  *        user actions.
  *
  * The menu keeps a single ParseResult in memory (loaded by handleLoadFiles)
- * and passes it to each algorithm handler.  When running in batch mode the
- * menu is bypassed entirely — see main.cpp.
+ * and passes it to each algorithm handler.  Batch mode is handled entirely
+ * in main.cpp, which calls the algorithm functions directly and uses the
+ * static Menu::writeOutput() to write the result file.
  */
-class Menu {
+class Menu
+{
 public:
     Menu();
 
     /** @brief Starts the interactive event loop (blocks until the user exits). */
     void run();
 
-    // ── Output helpers (also used by batch mode in main.cpp) ──────────────
-
     /**
-     * @brief Writes the allocation result to a plain-text file following the
-     *        format specified in the project description (Figures 11 & 12).
+     * @brief Serialises an AllocationResult to a plain-text file.
+     *
+     * Follows the output format from Figures 11 and 12 of the project spec.
+     * Declared static because it is a pure file-writing utility that does not
+     * depend on any Menu instance state.
+     *
      * @param result    Allocation to serialise.
      * @param filename  Destination file path.
      */
-    void writeOutput(const AllocationResult& result,
-                     const std::string& filename) const;
-
-    /**
-     * @brief Pretty-prints an allocation result to stdout.
-     *
-     * Mirrors the file format but adds spacing and colour labels for
-     * readability in the interactive menu.
-     *
-     * @param result  Allocation to display.
-     */
-    void printAllocationResult(const AllocationResult& result) const;
+    static void writeOutput(const AllocationResult &result,
+                            const std::string &filename);
 
 private:
-
-    bool        dataLoaded;   ///< true once both input files have been parsed successfully
-    std::string rangesFile;   ///< Last successfully loaded ranges file path
-    std::string configFile;   ///< Last successfully loaded config file path
-    ParseResult data;         ///< All parsed data currently in memory
-    std::vector<Web> webs;       ///< Constructed webs (0-based sequential ids)
-
+    bool dataLoaded;        ///< true once both input files have been parsed successfully
+    std::string rangesFile; ///< Last successfully loaded ranges file path
+    std::string configFile; ///< Last successfully loaded config file path
+    ParseResult data;       ///< All parsed data currently in memory
+    std::vector<Web> webs;  ///< Constructed webs (0-based sequential ids)
 
     /** @brief Clears the terminal and prints the application header box. */
     void printHeader() const;
@@ -57,19 +49,25 @@ private:
      * @brief Prints the main menu and reads one integer choice from stdin.
      * @return The chosen option, or -1 on invalid input.
      */
-    int  showMainMenu() const;
+    int showMainMenu() const;
 
     /** @brief Prints an error message and waits for Enter. */
-    void showError(const std::string& msg) const;
+    void showError(const std::string &msg) const;
 
     /** @brief Prints a success message (no wait). */
-    void showSuccess(const std::string& msg) const;
+    void showSuccess(const std::string &msg) const;
 
     /** @brief Prints a "not yet implemented" notice and waits for Enter. */
     void showNotImplemented() const;
 
     /** @brief Flushes stdin and blocks until the user presses Enter. */
     void waitEnter() const;
+
+    /**
+     * @brief Pretty-prints an allocation result to stdout for the interactive menu.
+     * @param result  Allocation to display.
+     */
+    void printAllocationResult(const AllocationResult &result) const;
 
     // ── Menu handlers ─────────────────────────────────────────────────────
 
@@ -97,8 +95,7 @@ private:
     void handleSpillingAllocation() const;
 
     /**
-     * @brief [T2.3] Register allocation with web splitting (up to K webs).
-     *        Not implemented yet → shows stub message.
+     * @brief [T2.3] Greedy coloring with web splitting (up to K webs).
      */
     void handleSplittingAllocation() const;
 
