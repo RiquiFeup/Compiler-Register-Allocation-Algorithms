@@ -8,6 +8,7 @@
 #include "../include/InterferenceGraph.h"
 #include "../include/ColorGraph.h"
 #include "../include/WebSplitting.h"
+#include "../include/WebSpilling.h"
 #include <climits>
 #include <vector>
 
@@ -230,63 +231,6 @@ void Menu::handleShowData() const
     waitEnter();
 }
 
-static void printAndWrite(const AllocationResult& result,
-                          const string&           outputFile)
-{
-    cout << "\n  -- Result --\n\n";
-    cout << "  Webs : " << result.webs.size() << "\n";
-
-    for (const auto& w : result.webs) {
-        cout << "  web" << w.id << " [" << (w.isSpilled() ? "M" : "r" + to_string(w.reg)) << "]: ";
-        vector<ProgramPoint> sorted = w.points;
-        sort(sorted.begin(), sorted.end());
-        for (size_t i = 0; i < sorted.size(); ++i) {
-            cout << sorted[i].line;
-            if (sorted[i].marker != '\0') cout << sorted[i].marker;
-            if (i + 1 < sorted.size()) cout << ", ";
-        }
-        cout << "\n";
-    }
-
-    cout << "\n  Registers used : " << result.registersUsed << "\n";
-    if (!result.feasible)
-        cout << "  [!] Allocation not feasible with the given register count.\n";
-
-    if (!outputFile.empty()) {
-        ofstream out(outputFile);
-        if (!out.is_open()) {
-            cerr << "[ERRO] Cannot write to '" << outputFile << "'\n";
-        } else {
-            out << "# Total number of webs followed by the listing of the program points of each one\n";
-            out << "# program points in each web are sorted in ascending order\n";
-            out << "webs: " << result.webs.size() << "\n";
-
-            for (const auto& w : result.webs) {
-                out << "web" << w.id << ": ";
-                vector<ProgramPoint> sorted = w.points;
-                sort(sorted.begin(), sorted.end());
-                for (size_t i = 0; i < sorted.size(); ++i) {
-                    out << sorted[i].line;
-                    if (sorted[i].marker != '\0') out << sorted[i].marker;
-                    if (i + 1 < sorted.size()) out << ",";
-                }
-                out << "\n";
-            }
-
-            out << "# Total number of registers used, followed by assignment to webs\n";
-            out << "registers: " << result.registersUsed << "\n";
-
-            for (const auto& w : result.webs) {
-                if (w.isSpilled())
-                    out << "M: web" << w.id << "\n";
-                else
-                    out << "r" << w.reg << ": web" << w.id << "\n";
-            }
-
-            cout << "  Output written to: " << outputFile << "\n";
-        }
-    }
-}
 
 // ─── T2.1: Basic allocation ───────────────────────────────────────────────
 
@@ -350,13 +294,21 @@ void Menu::handleSpillingAllocation() const
     }
     printHeader();
     cout << "  -- Allocation with Web Spilling (T2.2) --\n";
-    cout << "  Registers available : " << data.config.registers << "\n";
-    cout << "  Max webs to spill K : " << data.config.algorithmParam << "\n";
+    InterferenceGraph ig(webs);
+    ig.print();
 
-    Allocator        alloc;
-    AllocationResult result = alloc.runSpilling(data);
+    const int N = data.config.registers;
+    const int K = data.config.algorithmParam;
 
-    printAndWrite(result, data.config.outputFile);
+    AllocationResult result = WebSpilling::allocateWithSpilling(webs, N, K);
+
+    printAllocationResult(result);
+    writeOutput(result, data.config.outputFile);
+
+    if (result.feasible)
+        showSuccess("Output written to: " + data.config.outputFile);
+    else
+        cout << "\n  [!] Allocation INFEASIBLE after " << K << " spill(s).\n";
     waitEnter();
 }
 
@@ -444,11 +396,11 @@ void Menu::printAllocationResult(const AllocationResult &result) const
         cout << "  web" << w.id << " (" << w.variable << "): "
              << w.getPointsAsString() << "\n";
 
-    cout << "\n  Registers used: " << result.registersUsed << "\n";
+    cout << "\n  Registers used: " << (result.feasible ? result.registersUsed : 0) << "\n";
     for (const auto &w : result.webs)
     {
         cout << "  ";
-        if (w.isSpilled())
+        if (!result.feasible || w.isSpilled())
             cout << "M  <- web" << w.id << " (" << w.variable << ")\n";
         else
             cout << "r" << w.reg << " <- web" << w.id
@@ -484,11 +436,11 @@ void Menu::writeOutput(const AllocationResult &result,
         out << "web" << w.id << ": " << w.getPointsAsString() << "\n";
 
     out << "# Total number of registers used, followed by assignment to webs\n";
-    out << "registers: " << result.registersUsed << "\n";
+    out << "registers: " << (result.feasible ? result.registersUsed : 0) << "\n";
 
     for (const auto &w : result.webs)
     {
-        if (w.isSpilled())
+        if (!result.feasible || w.isSpilled())
             out << "M: web" << w.id << "\n";
         else
             out << "r" << w.reg << ": web" << w.id << "\n";

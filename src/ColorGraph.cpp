@@ -7,9 +7,6 @@
 
 using namespace std;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Private helpers
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Counts neighbours of @p webId that are still active (i.e. not yet pushed
@@ -56,9 +53,6 @@ int ColorGraph::pickSpillCandidate(const vector<bool>&  active,
     return bestId;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Main algorithm
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Two-phase greedy graph-coloring register allocator (spec §3.2, Fig. 9).
@@ -109,17 +103,10 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
     const int W = static_cast<int>(webs.size());
     const int N = numRegisters;
 
-    // Build an id→index map: since WebBuilder guarantees ids are 0-based and
-    // contiguous (id == position in the vector), we can index directly.
-    // active[i] == true iff web with id==i is still "in" the graph.
     vector<bool> active(W, true);
 
-    // reg[i] will track the colour assigned during Phase 2 (or -2 if spilled)
-    // We'll write back to webs[i].reg at the end.
     vector<int> reg(W, -1);
 
-    // Mark webs that were pre-spilled by the caller (reg == -2 already set)
-    // so we don't process them.  In T2.1 all webs start uncoloured (-1).
     for (int i = 0; i < W; ++i) {
         if (webs[i].isSpilled()) {
             active[i] = false;
@@ -127,7 +114,6 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
         }
     }
 
-    // ── Phase 1: Simplification ───────────────────────────────────────────────
     stack<int> colorStack; // holds web ids in push order
 
     int remaining = 0;
@@ -144,30 +130,23 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
                 active[i] = false;
                 --remaining;
                 pushed = true;
-                // Restart scan — neighbours' degrees just dropped.
-                // The outer while-loop handles this naturally:
-                // we break the for-loop and re-enter it.
-                i = -1; // will be incremented to 0
+                i = -1; 
             }
         }
 
         if (!pushed && remaining > 0) {
-            // Stuck: all active nodes have degree >= N → must spill one
             int victim = pickSpillCandidate(active, webs, ig);
-            if (victim == -1) break; // safety — should never happen
+            if (victim == -1) break; 
             reg[victim]    = -2; // spill marker
             active[victim] = false;
             --remaining;
-            // Do NOT push victim onto the stack — it gets no colour
         }
     }
 
-    // ── Phase 2: Coloring ─────────────────────────────────────────────────────
     while (!colorStack.empty()) {
         int id = colorStack.top();
         colorStack.pop();
 
-        // Collect colours used by neighbours (in the full original graph)
         set<int> usedColors;
         for (int nb : ig.getNeighbours(id)) {
             if (nb < W && reg[nb] >= 0) {
@@ -175,7 +154,6 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
             }
         }
 
-        // Assign the lowest free colour in [0, N-1]
         int chosen = -1;
         for (int c = 0; c < N; ++c) {
             if (usedColors.find(c) == usedColors.end()) {
@@ -184,8 +162,6 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
             }
         }
 
-        // chosen should always be found given the Phase 1 invariant.
-        // If N==0 or the invariant is broken, we defensively spill.
         if (chosen == -1) {
             reg[id] = -2;
         } else {
@@ -193,7 +169,6 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
         }
     }
 
-    // ── Assemble AllocationResult ─────────────────────────────────────────────
     AllocationResult result;
     result.feasible = true;
 
@@ -208,17 +183,7 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
     }
 
     result.registersUsed = static_cast<int>(distinctRegs.size());
-
-    // If infeasible the spec says registers: 0 and all webs → M.
-    // The webs set still carries the actual assignments for transparency,
-    // but registersUsed is forced to 0 per spec Fig. 12.
-    if (!result.feasible) {
-        result.registersUsed = 0;
-        for (auto& w : webs) {
-            w.reg = -2; // override any partial colours
-        }
-    }
-
+ 
     for (const auto& w : webs) {
         result.webs.insert(w);
     }
