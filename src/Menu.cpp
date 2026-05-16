@@ -8,6 +8,7 @@
 #include "../include/InterferenceGraph.h"
 #include "../include/ColorGraph.h"
 #include "../include/WebSplitting.h"
+#include "../include/WebSpilling.h"
 #include <climits>
 #include <vector>
 
@@ -307,8 +308,24 @@ void Menu::handleSpillingAllocation() const
     }
     printHeader();
     cout << "  -- Allocation with Web Spilling (T2.2) --\n";
-    cout << "  K = " << data.config.algorithmParam << "\n";
-    showNotImplemented();
+
+    InterferenceGraph ig(webs);
+    ig.print();
+
+    const int N = data.config.registers;
+    const int K = data.config.algorithmParam;
+
+    AllocationResult result = WebSpilling::allocateWithSpilling(webs, N, K);
+
+    printAllocationResult(result);
+    writeOutput(result, data.config.outputFile);
+
+    if (result.feasible)
+        showSuccess("Output written to: " + data.config.outputFile);
+    else
+        cout << "\n  [!] Allocation INFEASIBLE after " << K << " spill(s).\n";
+
+    waitEnter();
 }
 
 /**
@@ -392,11 +409,11 @@ void Menu::printAllocationResult(const AllocationResult &result) const
         cout << "  web" << w.id << " (" << w.variable << "): "
              << w.getPointsAsString() << "\n";
 
-    cout << "\n  Registers used: " << result.registersUsed << "\n";
+    cout << "\n  Registers used: " << (result.feasible ? result.registersUsed : 0) << "\n";
     for (const auto &w : result.webs)
     {
         cout << "  ";
-        if (w.isSpilled())
+        if (!result.feasible || w.isSpilled())
             cout << "M  <- web" << w.id << " (" << w.variable << ")\n";
         else
             cout << "r" << w.reg << " <- web" << w.id
@@ -441,11 +458,11 @@ void Menu::writeOutput(const AllocationResult &result,
 
     // Section 2: register assignment
     out << "# Total number of registers used, followed by assignment to webs\n";
-    out << "registers: " << result.registersUsed << "\n";
+    out << "registers: " << (result.feasible ? result.registersUsed : 0) << "\n";
 
     for (const auto &w : result.webs)
     {
-        if (w.isSpilled())
+        if (!result.feasible || w.isSpilled())
             out << "M: web" << w.id << "\n";
         else
             out << "r" << w.reg << ": web" << w.id << "\n";

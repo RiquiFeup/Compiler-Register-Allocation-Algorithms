@@ -25,6 +25,7 @@ set(SOURCES
     src/InterferenceGraph.cpp
     src/ColorGraph.cpp
     src/WebSplitting.cpp
+    src/WebSpilling.cpp
 )
 
 # Create the executable

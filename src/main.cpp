@@ -9,6 +9,7 @@
 #include "../include/InterferenceGraph.h"
 #include "../include/ColorGraph.h"
 #include "../include/WebSplitting.h"
+#include "../include/WebSpilling.h"
 
 using namespace std;
 
@@ -66,7 +67,6 @@ int main(int argc, char *argv[])
         {
             cerr << "[INFO] Basic allocation (T2.1)\n";
             InterferenceGraph ig(webs);
-            // ig.print() not called — stdout is sacred in batch mode
             AllocationResult result = ColorGraph::colorGraph(webs, ig, data.config.registers);
             Menu::writeOutput(result, outputFile);
             if (!result.feasible)
@@ -79,9 +79,20 @@ int main(int argc, char *argv[])
         }
         break;
         case AlgorithmType::SPILLING:
-            cerr << "[TODO] Spilling allocation (T2.2) not yet implemented."
-                 << "  K=" << data.config.algorithmParam << "\n";
-            break;
+        {
+            cerr << "[INFO] Spilling allocation (T2.2), K=" << data.config.algorithmParam << "\n";
+            AllocationResult result = WebSpilling::allocateWithSpilling(
+                webs, data.config.registers, data.config.algorithmParam);
+            Menu::writeOutput(result, outputFile);
+            if (!result.feasible)
+                cerr << "Warning: Register allocation was not feasible with " 
+                     << data.config.registers << " register(s) after " 
+                     << data.config.algorithmParam << " spill(s). Some webs assigned to memory.\n";
+            else
+                cerr << "[INFO] Allocation successful. "
+                     << result.registersUsed << " register(s) used.\n";
+        }
+        break;
         case AlgorithmType::SPLITTING:
         {
             cerr << "[INFO] Splitting allocation (T2.3), K=" << data.config.algorithmParam << "\n";
@@ -118,7 +129,6 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    // Argument-count guard for -b without enough arguments
     if (argc >= 2 && string(argv[1]) == "-b")
     {
         cerr << "Usage: " << argv[0]
