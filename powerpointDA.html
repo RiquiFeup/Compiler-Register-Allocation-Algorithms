@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compiler Register Allocation Tool</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --navy: #0a0e1a;
+        --navy2: #111827;
+        --blue: #2563eb;
+        --blue2: #3b82f6;
+        --cyan: #06b6d4;
+        --cyan2: #22d3ee;
+        --gold: #f59e0b;
+        --gold2: #fbbf24;
+        --white: #f8fafc;
+        --muted: #94a3b8;
+        --dim: #475569;
+        --border: rgba(148,163,184,0.15);
+        --green: #10b981;
+        --green2: #34d399;
+        --red: #ef4444;
+        --red2: #f87171;
+        --purple: #a78bfa;
+      }
+
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: "Space Grotesk", sans-serif;
+        background: var(--navy);
+        color: var(--white);
+        overflow-x: hidden;
+      }
+
+      nav {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 40px;
+        background: rgba(10,14,26,0.86);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-logo { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--cyan); letter-spacing: 0.05em; }
+      .nav-meta { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--dim); }
+
+      .slide {
+        min-height: 100vh;
+        padding: 96px 76px 72px;
+        display: flex; flex-direction: column; justify-content: center;
+        position: relative; overflow: hidden;
+        border-bottom: 1px solid var(--border);
+      }
+      .slide::before {
+        content: "";
+        position: absolute; inset: 0;
+        background-image:
+          linear-gradient(var(--border) 1px, transparent 1px),
+          linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 60px 60px; opacity: 0.35;
+      }
+      .slide > div:not(.orb):not(.slide-footer) { position: relative; z-index: 1; }
+
+      .orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; }
+      .slide-footer { position: absolute; bottom: 24px; right: 40px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--dim); z-index: 2; }
+
+      #s1 {
+        background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(37,99,235,0.15) 0%, transparent 70%), var(--navy);
+        align-items: center; text-align: center;
+      }
+      #s14 { padding-top: 76px; padding-bottom: 44px; }
+      #s1 .eyebrow {
+        font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.2em;
+        text-transform: uppercase; color: var(--cyan); margin-bottom: 24px;
+        display: flex; align-items: center; gap: 12px; justify-content: center;
+      }
+      #s1 .eyebrow::before, #s1 .eyebrow::after {
+        content: ""; flex: 0 0 40px; height: 1px; background: var(--cyan); opacity: 0.5;
+      }
+      #s1 h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(38px, 5vw, 68px); line-height: 1.08; font-weight: 700;
+        background: linear-gradient(135deg, #ffffff 0%, #93c5fd 50%, #06b6d4 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        margin-bottom: 16px;
+      }
+      #s1 .subtitle { font-size: 18px; color: var(--muted); margin-bottom: 44px; font-weight: 300; font-style: italic; }
+
+      .team-grid { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 36px; }
+      .team-card {
+        background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+        border-radius: 12px; padding: 20px 28px; min-width: 180px;
+      }
+      .team-card .name { font-weight: 600; font-size: 15px; color: var(--white); }
+      .team-card .role { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: "JetBrains Mono", monospace; }
+      .meta-row { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+      .meta-item { text-align: center; }
+      .meta-item .val { font-size: 13px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+      .meta-item .lab { font-size: 11px; color: var(--dim); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+      .slide-num { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px; opacity: 0.8; }
+      .slide-title { font-family: "Playfair Display", serif; font-size: clamp(28px, 3vw, 46px); line-height: 1.15; font-weight: 700; margin-bottom: 8px; }
+      .slide-sub { font-size: 16px; color: var(--muted); font-weight: 300; margin-bottom: 32px; max-width: 760px; line-height: 1.65; }
+      .accent-line { width: 48px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan)); margin: 18px 0 28px; }
+
+      .two-col { display: grid; grid-template-columns: 1.08fr 1fr; gap: 36px; align-items: start; }
+      .two-col-wide { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 36px; align-items: start; }
+      .two-col-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+      .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+      .card {
+        background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+        border-radius: 16px; padding: 24px;
+      }
+      .card.accent { border-color: rgba(37,99,235,0.4); background: rgba(37,99,235,0.06); }
+      .card.cyan { border-color: rgba(6,182,212,0.4); background: rgba(6,182,212,0.06); }
+      .card.gold { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.06); }
+      .card.red { border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.06); }
+      .card.green { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.06); }
+      .card.purple { border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.06); }
+      .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+      .card p, .card li { font-size: 14px; color: var(--muted); line-height: 1.65; }
+      .card ul { padding-left: 18px; }
+      .card li { margin-bottom: 6px; }
+
+      .tag {
+        display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 11px;
+        padding: 4px 10px; border-radius: 6px;
+        background: rgba(6,182,212,0.15); color: var(--cyan2);
+        border: 1px solid rgba(6,182,212,0.3); margin-right: 6px; margin-bottom: 6px;
+      }
+      .tag.gold { background: rgba(245,158,11,0.15); color: var(--gold2); border-color: rgba(245,158,11,0.3); }
+      .tag.blue { background: rgba(59,130,246,0.15); color: #93c5fd; border-color: rgba(59,130,246,0.3); }
+      .tag.red { background: rgba(248,113,113,0.15); color: #f87171; border-color: rgba(248,113,113,0.3); }
+      .tag.green { background: rgba(52,211,153,0.15); color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+      .tag.purple { background: rgba(167,139,250,0.15); color: #c4b5fd; border-color: rgba(167,139,250,0.3); }
+
+      .highlight {
+        background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(6,182,212,0.1));
+        border: 1px solid rgba(6,182,212,0.3); border-radius: 12px; padding: 16px 20px; margin-top: 16px;
+      }
+      .highlight p { font-size: 14px; color: var(--white); line-height: 1.65; }
+      code {
+        font-family: "JetBrains Mono", monospace; background: rgba(6,182,212,0.15);
+        color: var(--cyan2); padding: 2px 6px; border-radius: 4px; font-size: 12px;
+      }
+      .code-block {
+        background: rgba(0,0,0,0.4); border: 1px solid rgba(6,182,212,0.2);
+        border-radius: 10px; padding: 14px 18px;
+        font-family: "JetBrains Mono", monospace; font-size: 11px;
+        color: #22d3ee; line-height: 1.75; overflow-x: auto;
+      }
+      .cm { color: var(--dim); }
+      .kw { color: #a78bfa; }
+      .num { color: #fbbf24; }
+
+      .section-divider {
+        display: flex; align-items: center; gap: 16px; margin: 18px 0;
+        font-size: 12px; color: var(--dim); font-family: "JetBrains Mono", monospace;
+        letter-spacing: 0.1em; text-transform: uppercase;
+      }
+      .section-divider::before, .section-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+      .steps { counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+      .step { display: flex; gap: 14px; align-items: flex-start; counter-increment: step; }
+      .step-num {
+        flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+        background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.4);
+        display: flex; align-items: center; justify-content: center;
+        font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--blue2); font-weight: 500;
+      }
+      .step-body strong { display: block; font-size: 14px; color: var(--white); margin-bottom: 3px; }
+      .step-body span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+      .risk-row {
+        display: flex; gap: 14px; align-items: flex-start;
+        background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+        border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;
+      }
+      .risk-icon {
+        width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+        font-size: 13px; flex-shrink: 0; font-weight: 700; font-family: "JetBrains Mono", monospace;
+      }
+      .risk-body strong { display: block; font-size: 14px; color: var(--white); margin-bottom: 2px; }
+      .risk-body span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+      .cplx {
+        font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500;
+        padding: 5px 12px; border-radius: 8px; display: inline-block;
+      }
+      .cplx.good { background: rgba(6,182,212,0.15); color: var(--cyan2); border: 1px solid rgba(6,182,212,0.3); }
+      .cplx.bad { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+      .cplx.warn { background: rgba(245,158,11,0.15); color: var(--gold2); border: 1px solid rgba(245,158,11,0.3); }
+      .cplx.ok { background: rgba(52,211,153,0.15); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.3); }
+      .cplx.purple { background: rgba(167,139,250,0.15); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.3); }
+
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th {
+        background: rgba(37,99,235,0.2); color: var(--cyan2);
+        font-family: "JetBrains Mono", monospace; font-size: 11px;
+        padding: 10px 14px; text-align: left; letter-spacing: 0.05em;
+        border-bottom: 1px solid rgba(6,182,212,0.3);
+      }
+      td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+      tr:last-child td { border-bottom: none; }
+      .td-hl { color: var(--cyan2) !important; font-weight: 600; }
+      .td-gold { color: var(--gold2) !important; font-weight: 600; }
+      .td-red { color: #f87171 !important; font-weight: 600; }
+      .td-green { color: #6ee7b7 !important; font-weight: 600; }
+
+      .diagram {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+      }
+      .diagram svg { width: 100%; display: block; }
+      .caption { margin-top: 10px; font-size: 11px; color: var(--dim); font-family: "JetBrains Mono", monospace; text-align: center; }
+      .mini-stat {
+        padding: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+        border-radius: 12px; text-align: center;
+      }
+      .mini-stat .big { font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 700; color: var(--cyan2); }
+      .mini-stat .small { font-size: 12px; color: var(--dim); margin-top: 5px; line-height: 1.35; }
+
+      @media (max-width: 1050px) {
+        .slide { padding: 96px 30px 60px; }
+        .two-col, .two-col-wide, .two-col-eq, .three-col, .four-col { grid-template-columns: 1fr; }
+        nav { padding: 14px 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <span class="nav-logo">DA // Compiler Register Allocation</span>
+      <span class="nav-meta">Use Arrow Down / Arrow Up</span>
+    </nav>
+
+    <section class="slide" id="s1">
+      <div class="orb" style="width:500px;height:500px;background:rgba(37,99,235,0.12);top:-100px;right:-100px;"></div>
+      <div class="orb" style="width:320px;height:320px;background:rgba(6,182,212,0.08);bottom:0;left:100px;"></div>
+      <div>
+        <div class="eyebrow">Programming Project II · L.EIC016</div>
+        <h1>Compiler Register<br />Allocation Algorithms</h1>
+        <p class="subtitle">Live ranges, webs, interference graphs, coloring, spilling and splitting</p>
+        <div class="team-grid">
+          <div class="team-card"><div class="name">Afonso Cabral</div><div class="role">// up202405418</div></div>
+          <div class="team-card"><div class="name">Guilherme Nunes</div><div class="role">// up202404656</div></div>
+          <div class="team-card"><div class="name">Henrique Pereira</div><div class="role">// up202404170</div></div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-item"><div class="val">C++17</div><div class="lab">Language</div></div>
+          <div class="meta-item"><div class="val">Graph Coloring</div><div class="lab">Core model</div></div>
+          <div class="meta-item"><div class="val">T1.1 - T2.4</div><div class="lab">Project scope</div></div>
+          <div class="meta-item"><div class="val">FEUP / DA</div><div class="lab">Course</div></div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 01</div>
+    </section>
+
+    <section class="slide" id="s2">
+      <div class="orb" style="width:420px;height:420px;background:rgba(6,182,212,0.07);top:40px;right:-80px;"></div>
+      <div>
+        <div class="slide-num">02 - Introduction</div>
+        <h2 class="slide-title">The problem: few registers,<br />many values</h2>
+        <p class="slide-sub">The project simulates a compiler backend problem: assign values to a limited number of CPU registers while respecting liveness constraints.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="three-col">
+              <div class="card accent">
+                <div class="tag blue">Input</div>
+                <h3>Live ranges file</h3>
+                <p>Each line tells where a variable is alive: definition <code>+</code>, middle points, and last use <code>-</code>.</p>
+              </div>
+              <div class="card cyan">
+                <div class="tag">Restriction</div>
+                <h3>Registers are limited</h3>
+                <p>If two values are alive at the same time, they cannot use the same physical register.</p>
+              </div>
+              <div class="card gold">
+                <div class="tag gold">Output</div>
+                <h3>Allocation result</h3>
+                <p>Each web gets <code>r0</code>, <code>r1</code>, ... or <code>M</code> when it is spilled to memory.</p>
+              </div>
+            </div>
+            <div class="highlight">
+              <p><strong>Objective:</strong> use at most K physical registers, minimize memory access, and still produce a correct allocation. The challenge is that correctness depends on a global conflict structure, not on one variable at a time.</p>
+            </div>
+          </div>
+          <div>
+            <div class="card green">
+              <div class="tag green">Why it matters</div>
+              <ul>
+                <li>Registers are much faster than memory.</li>
+                <li>Bad allocation creates many load/store instructions.</li>
+                <li>Compilers need this decision to be fast, because it runs for many functions.</li>
+                <li>The project links theory from graphs with a real compiler optimization.</li>
+              </ul>
+            </div>
+            <div class="section-divider">Project pipeline</div>
+            <div class="code-block">
+              Parser<br />
+              &nbsp;&nbsp;-> LiveRange objects<br />
+              &nbsp;&nbsp;-> WebBuilder<br />
+              &nbsp;&nbsp;-> InterferenceGraph<br />
+              &nbsp;&nbsp;-> ColorGraph / Spilling / Splitting / Free<br />
+              &nbsp;&nbsp;-> allocation.txt
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 02</div>
+    </section>
+
+    <section class="slide" id="s3">
+      <div class="orb" style="width:420px;height:420px;background:rgba(248,113,113,0.08);top:0;right:-70px;"></div>
+      <div>
+        <div class="slide-num">03 - NP Problem and Heuristics</div>
+        <h2 class="slide-title">Optimal allocation becomes<br />graph coloring</h2>
+        <p class="slide-sub">After creating an interference graph, registers become colors. Adjacent nodes cannot share a color. Finding the minimum number of colors is NP-hard.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="card red">
+              <div class="tag red">NP-hard / NP-complete core</div>
+              <h3>Why exact is rejected</h3>
+              <p>With W webs and K registers, a brute force exact search can test up to <code>K^W</code> assignments. That explodes even for small graphs.</p>
+              <div class="code-block" style="margin-top:12px;">
+                <span class="cm">// exact but infeasible</span><br />
+                for each coloring in K^W:<br />
+                &nbsp;&nbsp;if every edge has different colors:<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;return coloring
+              </div>
+            </div>
+            <div class="highlight">
+              <p><strong>Our strategy:</strong> use heuristics. They do not guarantee the optimal result, but they are polynomial and good enough for compiler-style decisions.</p>
+            </div>
+            <div class="four-col" style="margin-top:14px;">
+              <div class="mini-stat"><div class="big">W</div><div class="small">number of webs</div></div>
+              <div class="mini-stat"><div class="big">E</div><div class="small">interference edges</div></div>
+              <div class="mini-stat"><div class="big">K</div><div class="small">physical registers</div></div>
+              <div class="mini-stat"><div class="big">P</div><div class="small">points per web</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 420 310" aria-label="NP and heuristic diagram">
+                <ellipse cx="175" cy="150" rx="150" ry="120" fill="rgba(6,182,212,0.07)" stroke="rgba(6,182,212,0.45)" stroke-width="2"/>
+                <ellipse cx="130" cy="160" rx="75" ry="60" fill="rgba(167,139,250,0.08)" stroke="rgba(167,139,250,0.55)" stroke-width="2"/>
+                <text x="175" y="48" fill="#22d3ee" font-family="JetBrains Mono" font-size="15" text-anchor="middle">NP</text>
+                <text x="130" y="154" fill="#c4b5fd" font-family="JetBrains Mono" font-size="14" text-anchor="middle">P</text>
+                <text x="236" y="142" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" text-anchor="middle">NP-complete</text>
+                <text x="236" y="164" fill="#fbbf24" font-family="Space Grotesk" font-size="13" text-anchor="middle">k-coloring</text>
+                <text x="236" y="184" fill="#fbbf24" font-family="Space Grotesk" font-size="13" text-anchor="middle">3-SAT</text>
+                <path d="M280 200 C330 210 360 238 378 270" fill="none" stroke="#f87171" stroke-width="2"/>
+                <text x="350" y="246" fill="#f87171" font-family="JetBrains Mono" font-size="12" text-anchor="middle">exact search</text>
+                <text x="350" y="264" fill="#f87171" font-family="JetBrains Mono" font-size="12" text-anchor="middle">blows up</text>
+                <path d="M220 215 C190 245 145 257 95 267" fill="none" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="98" y="246" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12" text-anchor="middle">heuristics</text>
+                <text x="98" y="264" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12" text-anchor="middle">finish fast</text>
+              </svg>
+              <div class="caption">Exact optimal coloring is theoretically clean but computationally unrealistic.</div>
+            </div>
+            <table style="margin-top:16px;">
+              <thead><tr><th>Approach</th><th>Worst case</th><th>Used?</th></tr></thead>
+              <tbody>
+                <tr><td>Brute force coloring</td><td class="td-red">O(K^W)</td><td class="td-red">Rejected</td></tr>
+                <tr><td>Greedy simplification</td><td class="td-hl">Polynomial</td><td class="td-green">Yes</td></tr>
+                <tr><td>Spill / split repairs</td><td class="td-gold">Repeated polynomial</td><td class="td-green">Yes</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 03</div>
+    </section>
+
+    <section class="slide" id="s4">
+      <div class="orb" style="width:380px;height:380px;background:rgba(245,158,11,0.07);bottom:0;left:-80px;"></div>
+      <div>
+        <div class="slide-num">04 - Live Ranges</div>
+        <h2 class="slide-title">Live ranges say when<br />a value must exist</h2>
+        <p class="slide-sub">A live range is the interval of program points where a value is still needed. It begins at a definition and ends at the last use.</p>
+        <div class="accent-line"></div>
+        <div class="two-col-wide">
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 720 340" aria-label="Live range timeline">
+                <defs>
+                  <marker id="arrow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                  </marker>
+                </defs>
+                <line x1="70" y1="70" x2="650" y2="70" stroke="#475569" stroke-width="2" marker-end="url(#arrow4)"/>
+                <text x="62" y="42" fill="#94a3b8" font-family="JetBrains Mono" font-size="13">program line</text>
+                <g fill="#475569" font-family="JetBrains Mono" font-size="12" text-anchor="middle">
+                  <text x="110" y="95">1</text><text x="175" y="95">2</text><text x="240" y="95">3</text><text x="305" y="95">4</text><text x="370" y="95">5</text><text x="435" y="95">6</text><text x="500" y="95">7</text><text x="565" y="95">8</text>
+                </g>
+                <g stroke="#334155" stroke-width="1">
+                  <line x1="110" y1="62" x2="110" y2="78"/><line x1="175" y1="62" x2="175" y2="78"/><line x1="240" y1="62" x2="240" y2="78"/><line x1="305" y1="62" x2="305" y2="78"/><line x1="370" y1="62" x2="370" y2="78"/><line x1="435" y1="62" x2="435" y2="78"/><line x1="500" y1="62" x2="500" y2="78"/><line x1="565" y1="62" x2="565" y2="78"/>
+                </g>
+                <text x="38" y="154" fill="#22d3ee" font-family="JetBrains Mono" font-size="14">a</text>
+                <line x1="110" y1="150" x2="370" y2="150" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="110" cy="150" r="13" fill="#0a0e1a" stroke="#22d3ee" stroke-width="3"/><text x="110" y="155" fill="#22d3ee" font-family="JetBrains Mono" font-size="12" text-anchor="middle">+</text>
+                <circle cx="370" cy="150" r="13" fill="#0a0e1a" stroke="#22d3ee" stroke-width="3"/><text x="370" y="155" fill="#22d3ee" font-family="JetBrains Mono" font-size="12" text-anchor="middle">-</text>
+                <text x="240" y="128" fill="#94a3b8" font-family="Space Grotesk" font-size="13" text-anchor="middle">a is alive</text>
+                <text x="38" y="224" fill="#fbbf24" font-family="JetBrains Mono" font-size="14">b</text>
+                <line x1="305" y1="220" x2="565" y2="220" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="305" cy="220" r="13" fill="#0a0e1a" stroke="#fbbf24" stroke-width="3"/><text x="305" y="225" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" text-anchor="middle">+</text>
+                <circle cx="565" cy="220" r="13" fill="#0a0e1a" stroke="#fbbf24" stroke-width="3"/><text x="565" y="225" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" text-anchor="middle">-</text>
+                <rect x="305" y="115" width="65" height="145" rx="8" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.4)" stroke-dasharray="5 5"/>
+                <text x="338" y="286" fill="#f87171" font-family="JetBrains Mono" font-size="12" text-anchor="middle">overlap</text>
+                <text x="338" y="304" fill="#f87171" font-family="Space Grotesk" font-size="12" text-anchor="middle">cannot share register</text>
+              </svg>
+              <div class="caption">Visual idea: if two live ranges overlap, the two values must be stored separately.</div>
+            </div>
+          </div>
+          <div>
+            <div class="card cyan">
+              <div class="tag">File notation</div>
+              <div class="code-block">
+                a: 1+,2,3,4,5-<br />
+                b: 4+,5,6,7,8-
+              </div>
+              <p style="margin-top:12px;"><code>+</code> means definition. <code>-</code> means last use. Plain numbers are intermediate live points.</p>
+            </div>
+            <div class="section-divider">Complexity</div>
+            <div class="card gold">
+              <p>Parsing is line-by-line. Inserting program points into ordered sets costs <code>O(log P)</code>.</p>
+              <div class="highlight"><p><strong>Parser complexity:</strong> <code>O(L · P log P)</code>, where L is input lines and P is points per range.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 04</div>
+    </section>
+
+    <section class="slide" id="s5">
+      <div class="orb" style="width:420px;height:420px;background:rgba(37,99,235,0.08);top:20px;right:-80px;"></div>
+      <div>
+        <div class="slide-num">05 - Webs and Interference Graph</div>
+        <h2 class="slide-title">From ranges to webs,<br />from webs to conflicts</h2>
+        <p class="slide-sub">A web is the unit that receives one register. Then the interference graph records which webs cannot share a register.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="steps">
+              <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Group live ranges by variable</strong><span>All ranges of <code>i</code> are considered together, all ranges of <code>sum</code> together, etc.</span></div></div>
+              <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Merge overlapping ranges of same variable</strong><span>If two ranges share a program point, their points are unioned into one web.</span></div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Create one graph node per web</strong><span>The graph does not color variables directly. It colors webs.</span></div></div>
+              <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Add edges for interference</strong><span>If two webs are live at the same line, add an edge, except the safe last-use/definition reuse case.</span></div></div>
+            </div>
+            <div class="highlight">
+              <p><strong>Complexity:</strong> web merging is roughly <code>O(R² · P)</code> per variable with set intersections. Interference graph construction checks pairs of webs: <code>O(W² · P)</code> plus edge insertion.</p>
+            </div>
+          </div>
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 520 380" aria-label="Web and interference graph">
+                <text x="42" y="34" fill="#22d3ee" font-family="JetBrains Mono" font-size="13">Live ranges</text>
+                <rect x="40" y="52" width="150" height="42" rx="9" fill="rgba(6,182,212,0.12)" stroke="#22d3ee"/><text x="115" y="78" fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">i: 1+..4-</text>
+                <rect x="40" y="108" width="150" height="42" rx="9" fill="rgba(6,182,212,0.12)" stroke="#22d3ee"/><text x="115" y="134" fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">i: 4+..7-</text>
+                <rect x="40" y="164" width="150" height="42" rx="9" fill="rgba(245,158,11,0.12)" stroke="#fbbf24"/><text x="115" y="190" fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">t: 3+..6-</text>
+                <path d="M200 80 C250 80 250 118 300 118" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M200 130 C250 130 250 118 300 118" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M200 186 C252 186 252 218 300 218" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <text x="320" y="34" fill="#fbbf24" font-family="JetBrains Mono" font-size="13">Webs</text>
+                <rect x="300" y="88" width="160" height="60" rx="12" fill="rgba(6,182,212,0.12)" stroke="#22d3ee"/><text x="380" y="113" fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">web0: i</text><text x="380" y="132" fill="#94a3b8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">1+..7-</text>
+                <rect x="300" y="188" width="160" height="60" rx="12" fill="rgba(245,158,11,0.12)" stroke="#fbbf24"/><text x="380" y="213" fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">web1: t</text><text x="380" y="232" fill="#94a3b8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">3+..6-</text>
+                <line x1="380" y1="150" x2="380" y2="185" stroke="#f87171" stroke-width="2" stroke-dasharray="5 5"/>
+                <text x="398" y="172" fill="#f87171" font-family="JetBrains Mono" font-size="11">interfere</text>
+                <text x="86" y="292" fill="#22d3ee" font-family="JetBrains Mono" font-size="13">Interference graph</text>
+                <circle cx="225" cy="300" r="32" fill="rgba(6,182,212,0.12)" stroke="#22d3ee" stroke-width="2"/><text x="225" y="305" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web0</text>
+                <circle cx="355" cy="300" r="32" fill="rgba(245,158,11,0.12)" stroke="#fbbf24" stroke-width="2"/><text x="355" y="305" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web1</text>
+                <line x1="257" y1="300" x2="323" y2="300" stroke="#f87171" stroke-width="3"/>
+              </svg>
+              <div class="caption">The interference graph is created after webs exist. WebBuilder first, graph second.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 05</div>
+    </section>
+
+    <section class="slide" id="s6">
+      <div class="orb" style="width:420px;height:420px;background:rgba(37,99,235,0.08);top:0;right:-100px;"></div>
+      <div>
+        <div class="slide-num">06 - Professor's Graph Coloring</div>
+        <h2 class="slide-title">Greedy simplification:<br />fast, useful, limited</h2>
+        <p class="slide-sub">This is the base algorithm from the assignment: simplify the graph with a stack, then pop and assign registers.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="section-divider">Algorithm</div>
+            <div class="steps">
+              <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Find node with degree &lt; K</strong><span>It can always be colored later, so push it to the stack and temporarily remove it.</span></div></div>
+              <div class="step"><div class="step-num">2</div><div class="step-body"><strong>If no such node exists</strong><span>The graph is too constrained. Basic coloring spills a selected node to memory, which makes the result infeasible for pure basic mode.</span></div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Pop stack and color</strong><span>Choose the smallest register not used by already-colored neighbors.</span></div></div>
+            </div>
+            <div class="highlight">
+              <p><strong>Complexity in our implementation:</strong> <code>O(W · (W + E) + W · K)</code>; with dense graphs this becomes <code>O(W³)</code>. The graph construction cost is separate.</p>
+            </div>
+            <div class="card red" style="margin-top:16px;">
+              <div class="tag red">Limitations</div>
+              <ul>
+                <li>It is not optimal: order and spill choice matter.</li>
+                <li>If K is small, it can produce memory spills.</li>
+                <li>It does not know whether spilling or splitting would be cheaper.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 520 360" aria-label="Graph coloring stack diagram">
+                <circle cx="120" cy="120" r="28" fill="rgba(6,182,212,0.12)" stroke="#22d3ee" stroke-width="2"/><text x="120" y="125" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">A</text>
+                <circle cx="220" cy="70" r="28" fill="rgba(245,158,11,0.12)" stroke="#fbbf24" stroke-width="2"/><text x="220" y="75" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">B</text>
+                <circle cx="320" cy="120" r="28" fill="rgba(52,211,153,0.12)" stroke="#6ee7b7" stroke-width="2"/><text x="320" y="125" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">C</text>
+                <circle cx="220" cy="185" r="28" fill="rgba(167,139,250,0.12)" stroke="#c4b5fd" stroke-width="2"/><text x="220" y="190" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">D</text>
+                <line x1="146" y1="108" x2="194" y2="82" stroke="#475569" stroke-width="2"/>
+                <line x1="246" y1="82" x2="294" y2="108" stroke="#475569" stroke-width="2"/>
+                <line x1="320" y1="148" x2="240" y2="172" stroke="#475569" stroke-width="2"/>
+                <line x1="200" y1="172" x2="140" y2="145" stroke="#475569" stroke-width="2"/>
+                <line x1="148" y1="120" x2="292" y2="120" stroke="#475569" stroke-width="2"/>
+                <rect x="390" y="60" width="68" height="220" rx="12" fill="rgba(0,0,0,0.25)" stroke="rgba(148,163,184,0.25)"/>
+                <text x="424" y="40" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" text-anchor="middle">stack</text>
+                <rect x="404" y="220" width="40" height="36" rx="7" fill="rgba(6,182,212,0.15)" stroke="#22d3ee"/><text x="424" y="243" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">A</text>
+                <rect x="404" y="178" width="40" height="36" rx="7" fill="rgba(245,158,11,0.15)" stroke="#fbbf24"/><text x="424" y="201" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">B</text>
+                <rect x="404" y="136" width="40" height="36" rx="7" fill="rgba(52,211,153,0.15)" stroke="#6ee7b7"/><text x="424" y="159" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">C</text>
+                <path d="M335 205 C365 225 377 235 399 238" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <text x="250" y="304" fill="#94a3b8" font-family="Space Grotesk" font-size="13" text-anchor="middle">remove easy nodes, then color in reverse order</text>
+              </svg>
+              <div class="caption">Stack simplification avoids exponential search, but it is a heuristic.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 06</div>
+    </section>
+
+    <section class="slide" id="s7">
+      <div class="orb" style="width:380px;height:380px;background:rgba(245,158,11,0.08);bottom:0;left:-80px;"></div>
+      <div>
+        <div class="slide-num">07 - Spilling Based on Chaitin Cost</div>
+        <h2 class="slide-title">When registers are not enough,<br />choose a spill victim</h2>
+        <p class="slide-sub">Spilling means storing a web in memory instead of a register. Our implemented spilling heuristic uses a Chaitin-style cost divided by degree.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="card gold">
+              <div class="tag gold">Implemented heuristic</div>
+              <h3>Cost formula</h3>
+              <div class="code-block">
+                cost(web) = 1000 * (defs + uses) / degree
+              </div>
+              <p style="margin-top:12px;">Lower cost is preferred. A web with many conflicts and few explicit uses/defs is a better spill candidate.</p>
+            </div>
+            <div class="section-divider">Tie-breaks</div>
+            <div class="steps">
+              <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Minimum cost</strong><span>Approximates cheaper memory penalty per conflict removed.</span></div></div>
+              <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Higher degree</strong><span>If cost ties, remove the web that unlocks more neighbors.</span></div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Lower web id</strong><span>Final deterministic tie-break for reproducible output.</span></div></div>
+            </div>
+            <div class="highlight">
+              <p><strong>Complexity:</strong> up to S spill attempts. Each attempt colors and scans victims, so approximately <code>O(S · (W(W+E) + W·K))</code>.</p>
+            </div>
+          </div>
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 520 360" aria-label="Chaitin spill cost diagram">
+                <circle cx="250" cy="170" r="42" fill="rgba(248,113,113,0.12)" stroke="#f87171" stroke-width="3"/><text x="250" y="166" fill="#f8fafc" font-family="JetBrains Mono" font-size="14" text-anchor="middle">web5</text><text x="250" y="185" fill="#f87171" font-family="JetBrains Mono" font-size="11" text-anchor="middle">cost=400</text>
+                <g fill="rgba(6,182,212,0.12)" stroke="#22d3ee" stroke-width="2">
+                  <circle cx="105" cy="90" r="28"/><circle cx="250" cy="55" r="28"/><circle cx="400" cy="90" r="28"/><circle cx="105" cy="250" r="28"/><circle cx="250" cy="290" r="28"/><circle cx="400" cy="250" r="28"/>
+                </g>
+                <g fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">
+                  <text x="105" y="95">w0</text><text x="250" y="60">w1</text><text x="400" y="95">w2</text><text x="105" y="255">w3</text><text x="250" y="295">w4</text><text x="400" y="255">w6</text>
+                </g>
+                <g stroke="#475569" stroke-width="2">
+                  <line x1="132" y1="105" x2="212" y2="150"/><line x1="250" y1="83" x2="250" y2="128"/><line x1="374" y1="106" x2="288" y2="150"/>
+                  <line x1="132" y1="235" x2="212" y2="190"/><line x1="250" y1="262" x2="250" y2="212"/><line x1="374" y1="235" x2="288" y2="190"/>
+                </g>
+                <text x="250" y="330" fill="#94a3b8" font-family="Space Grotesk" font-size="13" text-anchor="middle">Spilling a central low-cost node removes many conflicts.</text>
+              </svg>
+              <div class="caption">Chaitin intuition: spill a web only when its memory cost is worth the graph simplification.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 07</div>
+    </section>
+
+    <section class="slide" id="s8">
+      <div class="orb" style="width:420px;height:420px;background:rgba(248,113,113,0.08);top:0;right:-80px;"></div>
+      <div>
+        <div class="slide-num">08 - Rejected Spill Algorithm</div>
+        <h2 class="slide-title">Rejected: spill only<br />the highest-degree web</h2>
+        <p class="slide-sub">We considered a simpler heuristic: whenever coloring gets stuck, spill the node with the largest degree. It is attractive, but too blind.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="card red">
+              <div class="tag red">Rejected algorithm</div>
+              <h3>Max-degree-only spill</h3>
+              <div class="code-block">
+                victim = web with largest degree<br />
+                victim.reg = M<br />
+                retry coloring
+              </div>
+              <p style="margin-top:12px;">This removes many edges, but ignores whether the spilled web is used many times. Spilling a heavily used web can make the generated program much slower.</p>
+            </div>
+            <div class="section-divider">Why rejected</div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(248,113,113,0.1);color:#f87171;">1</div><div class="risk-body"><strong>No memory-cost awareness</strong><span>A web used 50 times may be much more expensive to spill than a web used 2 times.</span></div></div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(248,113,113,0.1);color:#f87171;">2</div><div class="risk-body"><strong>Can punish hot values</strong><span>High-degree often means important and long-lived, not necessarily cheap to move to memory.</span></div></div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(52,211,153,0.1);color:#6ee7b7;">3</div><div class="risk-body"><strong>Kept as tie-break intuition</strong><span>Degree is still useful after cost ties, because it measures graph pressure.</span></div></div>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>Candidate</th><th>Degree</th><th>Defs+Uses</th><th>Chaitin cost</th><th>Decision</th></tr></thead>
+              <tbody>
+                <tr><td>webA</td><td class="td-red">9</td><td>40</td><td class="td-red">4444</td><td>Max-degree would spill</td></tr>
+                <tr><td>webB</td><td>7</td><td class="td-green">2</td><td class="td-green">285</td><td>Our algorithm spills</td></tr>
+              </tbody>
+            </table>
+            <div class="highlight">
+              <p><strong>Complexity:</strong> max-degree spill has similar scanning complexity, <code>O(S · (W+E))</code> for victim choice, but worse solution quality because it ignores usage cost.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 08</div>
+    </section>
+
+    <section class="slide" id="s9">
+      <div class="orb" style="width:400px;height:400px;background:rgba(6,182,212,0.08);bottom:0;right:-80px;"></div>
+      <div>
+        <div class="slide-num">09 - Splitting Based on Score</div>
+        <h2 class="slide-title">Splitting breaks one hard web<br />into easier pieces</h2>
+        <p class="slide-sub">Instead of sending a web to memory, splitting creates two smaller webs. Each piece can then receive its own register assignment.</p>
+        <div class="accent-line"></div>
+        <div class="two-col-wide">
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 720 360" aria-label="Web splitting diagram">
+                <text x="48" y="44" fill="#22d3ee" font-family="JetBrains Mono" font-size="13">Before split</text>
+                <line x1="85" y1="110" x2="605" y2="110" stroke="#475569" stroke-width="2"/>
+                <line x1="110" y1="155" x2="610" y2="155" stroke="#22d3ee" stroke-width="10" stroke-linecap="round"/>
+                <text x="360" y="137" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web5: 1,2,3,8+,9,10-</text>
+                <rect x="318" y="85" width="82" height="102" rx="8" fill="rgba(245,158,11,0.08)" stroke="#fbbf24" stroke-dasharray="5 5"/>
+                <text x="360" y="205" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" text-anchor="middle">natural gap cut</text>
+                <text x="360" y="222" fill="#94a3b8" font-family="Space Grotesk" font-size="12" text-anchor="middle">line jump from 3 to 8</text>
+                <text x="48" y="270" fill="#6ee7b7" font-family="JetBrains Mono" font-size="13">After split</text>
+                <line x1="110" y1="310" x2="285" y2="310" stroke="#6ee7b7" stroke-width="10" stroke-linecap="round"/>
+                <line x1="430" y1="310" x2="610" y2="310" stroke="#c4b5fd" stroke-width="10" stroke-linecap="round"/>
+                <text x="198" y="292" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web5_A</text>
+                <text x="520" y="292" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web5_B</text>
+                <path d="M360 235 C335 260 285 282 220 302" fill="none" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M360 235 C388 260 440 282 510 302" fill="none" stroke="#94a3b8" stroke-width="2"/>
+              </svg>
+              <div class="caption">A cut at a natural gap often separates unrelated lifetime regions.</div>
+            </div>
+          </div>
+          <div>
+            <div class="card cyan">
+              <div class="tag">Implemented score</div>
+              <div class="code-block">
+                score = leftOnly + rightOnly - 2 * both
+              </div>
+              <p style="margin-top:12px;">Good cuts move neighbors to only one side. Bad cuts keep many neighbors connected to both sides.</p>
+            </div>
+            <div class="section-divider">Tie-breaks</div>
+            <div class="steps">
+              <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Higher split score</strong><span>Best simulated reduction of conflict pressure.</span></div></div>
+              <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Natural cut</strong><span>Prefer gaps where next line is more than 1 away.</span></div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Higher degree</strong><span>If still tied, split the more constrained web.</span></div></div>
+            </div>
+            <div class="highlight">
+              <p><strong>Complexity:</strong> up to T split attempts. Each split simulates candidate cuts and rebuilds the graph, approximately <code>O(T · (W²·P + W(W+E)))</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 09</div>
+    </section>
+
+    <section class="slide" id="s10">
+      <div class="orb" style="width:420px;height:420px;background:rgba(248,113,113,0.08);top:0;right:-80px;"></div>
+      <div>
+        <div class="slide-num">10 - Rejected Split Algorithm</div>
+        <h2 class="slide-title">Rejected: split only<br />the highest-degree web</h2>
+        <p class="slide-sub">Splitting the most connected web sounds reasonable, but the cut position matters as much as the chosen web.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="card red">
+              <div class="tag red">Rejected algorithm</div>
+              <h3>Choose max degree, cut in the middle</h3>
+              <p>We rejected this because it can split at an artificial point that does not reduce conflicts. A high-degree web can have one very good cut and several useless cuts.</p>
+              <div class="code-block" style="margin-top:12px;">
+                w = highest_degree_web<br />
+                cut = median line of w<br />
+                split(w, cut)
+              </div>
+            </div>
+            <div class="highlight">
+              <p><strong>Important:</strong> the implemented algorithm does not just ask “which web is big?”. It asks “which web and which cut most reduces interference?”.</p>
+            </div>
+          </div>
+          <div>
+            <div class="card gold">
+              <div class="tag gold">Why score is better</div>
+              <ul>
+                <li>It checks every valid boundary before committing.</li>
+                <li>It estimates how neighbors distribute between the two new webs.</li>
+                <li>It rewards natural lifetime gaps.</li>
+                <li>It remains deterministic with degree and id tie-breaks.</li>
+              </ul>
+            </div>
+            <div class="section-divider">Complexity tradeoff</div>
+            <table>
+              <thead><tr><th>Idea</th><th>Choice quality</th><th>Cost</th></tr></thead>
+              <tbody>
+                <tr><td>Max degree + middle cut</td><td class="td-red">Weak</td><td class="td-green">Cheaper</td></tr>
+                <tr><td>Score simulation</td><td class="td-green">Better</td><td class="td-gold">More work</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 10</div>
+    </section>
+
+    <section class="slide" id="s11">
+      <div class="orb" style="width:380px;height:380px;background:rgba(52,211,153,0.07);bottom:0;left:-80px;"></div>
+      <div>
+        <div class="slide-num">11 - Free Algorithm</div>
+        <h2 class="slide-title">Free algorithm:<br />try split before memory</h2>
+        <p class="slide-sub">Our intended free strategy combines the strengths of splitting and spilling: try to keep values in registers first, then use memory only when splitting cannot rescue the graph.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="card green">
+              <div class="tag green">Final idea</div>
+              <h3>Split + spill repair loop</h3>
+              <div class="code-block">
+                result = basic_color(webs)<br />
+                while result infeasible:<br />
+                &nbsp;&nbsp;if good split exists:<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;execute best score split<br />
+                &nbsp;&nbsp;else:<br />
+                &nbsp;&nbsp;&nbsp;&nbsp;spill best Chaitin-cost victim<br />
+                &nbsp;&nbsp;rebuild graph and retry
+              </div>
+            </div>
+            <div class="highlight">
+              <p><strong>Complexity:</strong> if F repair attempts are allowed, worst case is roughly <code>O(F · (W²·P + W(W+E) + candidate simulation))</code>. It is still heuristic and polynomial per attempt.</p>
+            </div>
+          </div>
+          <div>
+            <div class="card red">
+              <div class="tag red">Rejected free variant</div>
+              <h3>Spill-first hybrid</h3>
+              <p>We rejected a spill-first free algorithm because it gives up on register allocation too early. Once a web is sent to memory, we may lose a chance to solve the same pressure with a clean split.</p>
+            </div>
+            <div class="section-divider">Why split-first</div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(52,211,153,0.1);color:#6ee7b7;">1</div><div class="risk-body"><strong>Memory is expensive</strong><span>Splitting may avoid loads and stores completely.</span></div></div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(52,211,153,0.1);color:#6ee7b7;">2</div><div class="risk-body"><strong>Splits are reversible in spirit</strong><span>They keep data in the register-allocation graph instead of immediately leaving the register world.</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 11</div>
+    </section>
+
+    <section class="slide" id="s12">
+      <div class="orb" style="width:420px;height:420px;background:rgba(37,99,235,0.07);top:50px;right:-100px;"></div>
+      <div>
+        <div class="slide-num">12 - General Complexity Table</div>
+        <h2 class="slide-title">Complexity summary<br />for the full pipeline</h2>
+        <p class="slide-sub">Definitions: L input lines, R live ranges for a variable, P points per range/web, W webs, E graph edges, K registers, S spill attempts, T split attempts.</p>
+        <div class="accent-line"></div>
+        <table>
+          <thead>
+            <tr><th>Stage</th><th>Main data structure</th><th>Worst-case complexity</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Parse files</td><td><code>vector</code>, <code>set&lt;ProgramPoint&gt;</code></td><td class="td-hl">O(L · P log P)</td><td>Ordered insertions while reading points.</td></tr>
+            <tr><td>Build webs</td><td><code>map</code>, <code>set</code></td><td class="td-hl">O(R² · P)</td><td>Per variable, repeatedly checks overlapping ranges.</td></tr>
+            <tr><td>Build interference graph</td><td><code>Graph&lt;int&gt;</code>, line sets</td><td class="td-hl">O(W² · P)</td><td>Pairwise web checks; dense graph has E = O(W²).</td></tr>
+            <tr><td>Basic coloring</td><td>stack + active mask</td><td class="td-gold">O(W · (W+E) + W·K)</td><td>Dense case approaches O(W³).</td></tr>
+            <tr><td>Spilling</td><td>Chaitin cost scan</td><td class="td-gold">O(S · (W(W+E)+W·K))</td><td>Repeats coloring and victim choice up to S times.</td></tr>
+            <tr><td>Splitting</td><td>cut simulation + graph rebuild</td><td class="td-gold">O(T · (W²·P + W(W+E)))</td><td>Extra cost comes from evaluating candidate cuts.</td></tr>
+            <tr><td>Exact optimal coloring</td><td>search tree</td><td class="td-red">O(K^W)</td><td>Rejected because it is exponential.</td></tr>
+          </tbody>
+        </table>
+        <div class="highlight">
+          <p><strong>Presentation message:</strong> all implemented algorithms are heuristics because the exact problem is too expensive. The difference between them is how they repair graph pressure: memory spill, web split, or a hybrid.</p>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 12</div>
+    </section>
+
+    <section class="slide" id="s13">
+      <div class="orb" style="width:420px;height:420px;background:rgba(6,182,212,0.07);bottom:0;right:-80px;"></div>
+      <div>
+        <div class="slide-num">13 - Data Structures and Program Flow</div>
+        <h2 class="slide-title">Data structures and<br />function call flow</h2>
+        <p class="slide-sub">The implementation favors ordered sets because they make merging, intersection and output easier, even though they create iterator-heavy code and no direct indexing.</p>
+        <div class="accent-line"></div>
+        <div class="two-col">
+          <div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(6,182,212,0.1);color:#22d3ee;">set</div><div class="risk-body"><strong><code>std::set&lt;ProgramPoint&gt;</code></strong><span>Keeps output ordered and stores markers. Downside: no direct index access, more iterator code.</span></div></div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(245,158,11,0.1);color:#fbbf24;">line</div><div class="risk-body"><strong><code>std::set&lt;int&gt; lineSet</code></strong><span>Makes web overlap and interference checks simpler through set intersection.</span></div></div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(167,139,250,0.1);color:#c4b5fd;">G</div><div class="risk-body"><strong><code>Graph&lt;int&gt;</code></strong><span>Each graph vertex stores the web id. The interference graph is a graph of web ids, not variable names.</span></div></div>
+            <div class="risk-row"><div class="risk-icon" style="background:rgba(52,211,153,0.1);color:#6ee7b7;">mask</div><div class="risk-body"><strong><code>vector&lt;bool&gt; active</code></strong><span>Coloring does not physically delete nodes. It marks nodes inactive while simplifying.</span></div></div>
+            <div class="highlight">
+              <p><strong>Tradeoff:</strong> sets make correctness and ordered output easier, but a vector/indexed representation could be faster for very large inputs.</p>
+            </div>
+          </div>
+          <div>
+            <div class="diagram">
+              <svg viewBox="0 0 420 520" aria-label="Program call flow">
+                <defs>
+                  <marker id="arr13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                  </marker>
+                </defs>
+                <g font-family="Space Grotesk" font-size="13" font-weight="600" text-anchor="middle">
+                  <rect x="105" y="20" width="210" height="42" rx="9" fill="rgba(37,99,235,0.18)" stroke="#3b82f6"/><text x="210" y="46" fill="#f8fafc">Menu::handleLoadFiles()</text>
+                  <rect x="105" y="88" width="210" height="42" rx="9" fill="rgba(6,182,212,0.14)" stroke="#22d3ee"/><text x="210" y="114" fill="#f8fafc">Parser::parse()</text>
+                  <rect x="105" y="156" width="210" height="42" rx="9" fill="rgba(6,182,212,0.14)" stroke="#22d3ee"/><text x="210" y="182" fill="#f8fafc">ParseResult</text>
+                  <rect x="105" y="224" width="210" height="42" rx="9" fill="rgba(245,158,11,0.14)" stroke="#fbbf24"/><text x="210" y="250" fill="#f8fafc">WebBuilder::buildWebs()</text>
+                  <rect x="105" y="292" width="210" height="42" rx="9" fill="rgba(245,158,11,0.14)" stroke="#fbbf24"/><text x="210" y="318" fill="#f8fafc">InterferenceGraph(webs)</text>
+                  <rect x="105" y="360" width="210" height="42" rx="9" fill="rgba(167,139,250,0.14)" stroke="#c4b5fd"/><text x="210" y="386" fill="#f8fafc">Color / Spill / Split</text>
+                  <rect x="105" y="428" width="210" height="42" rx="9" fill="rgba(52,211,153,0.14)" stroke="#6ee7b7"/><text x="210" y="454" fill="#f8fafc">AllocationResult</text>
+                  <rect x="105" y="496" width="210" height="42" rx="9" fill="rgba(52,211,153,0.14)" stroke="#6ee7b7"/><text x="210" y="522" fill="#f8fafc">writeOutput()</text>
+                </g>
+                <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr13)">
+                  <line x1="210" y1="62" x2="210" y2="88"/><line x1="210" y1="130" x2="210" y2="156"/><line x1="210" y1="198" x2="210" y2="224"/><line x1="210" y1="266" x2="210" y2="292"/><line x1="210" y1="334" x2="210" y2="360"/><line x1="210" y1="402" x2="210" y2="428"/><line x1="210" y1="470" x2="210" y2="496"/>
+                </g>
+              </svg>
+              <div class="caption">From loading the TXT files to writing the final allocation output.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 13</div>
+    </section>
+
+    <section class="slide" id="s14">
+      <div class="orb" style="width:520px;height:520px;background:rgba(37,99,235,0.1);top:0;right:-100px;"></div>
+      <div class="orb" style="width:340px;height:340px;background:rgba(6,182,212,0.08);bottom:0;left:0;"></div>
+      <div style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52vh;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;color:var(--cyan);text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:12px;justify-content:center;">
+          <span style="flex:0 0 40px;height:1px;background:var(--cyan);opacity:0.5;display:block;"></span>
+          DA · Spring 2026 · L.EIC016
+          <span style="flex:0 0 40px;height:1px;background:var(--cyan);opacity:0.5;display:block;"></span>
+        </div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:clamp(42px,6vw,76px);font-weight:700;line-height:1.1;background:linear-gradient(135deg,#ffffff 0%,#93c5fd 50%,#06b6d4 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;">Thank you.</h1>
+        <p style="font-size:18px;color:var(--muted);margin-bottom:32px;font-weight:300;font-style:italic;">Questions welcome.</p>
+        <div class="team-grid" style="margin-bottom:28px;">
+          <div class="team-card"><div class="name">Afonso Cabral</div><div class="role">// up202405418</div></div>
+          <div class="team-card"><div class="name">Guilherme Nunes</div><div class="role">// up202404656</div></div>
+          <div class="team-card"><div class="name">Henrique Pereira</div><div class="role">// up202404170</div></div>
+        </div>
+        <div class="four-col" style="max-width:760px;width:100%;">
+          <div class="mini-stat"><div class="big">T1</div><div class="small">Parsing, webs and graph</div></div>
+          <div class="mini-stat"><div class="big">T2.1</div><div class="small">Basic graph coloring</div></div>
+          <div class="mini-stat"><div class="big">T2.2/3</div><div class="small">Spilling and splitting</div></div>
+          <div class="mini-stat"><div class="big">T2.4</div><div class="small">Free hybrid idea</div></div>
+        </div>
+      </div>
+      <div class="slide-footer">Slide 14</div>
+    </section>
+
+    <script>
+      const slides = document.querySelectorAll(".slide");
+      document.addEventListener("keydown", (e) => {
+        const active = Array.from(slides).findIndex((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top >= -100 && r.top < window.innerHeight / 2;
+        });
+        if (e.key === "ArrowDown" && active < slides.length - 1) {
+          slides[active + 1].scrollIntoView({ behavior: "smooth" });
+        }
+        if (e.key === "ArrowUp" && active > 0) {
+          slides[active - 1].scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    </script>
+  </body>
+</html>
