@@ -20,9 +20,6 @@ Menu::Menu() : dataLoaded(false), rangesFile(""), configFile("") {}
 
 /**
  * @brief Runs the interactive menu until the user selects option 0 (Exit).
- *
- * Each iteration clears the screen, prints the header, displays the menu,
- * reads one integer from stdin and dispatches to the appropriate handler.
  */
 void Menu::run()
 {
@@ -62,7 +59,6 @@ void Menu::run()
 
 /**
  * @brief Clears the terminal and prints the header box.
- *
  */
 void Menu::printHeader() const
 {
@@ -93,12 +89,6 @@ void Menu::printHeader() const
 
 /**
  * @brief Renders the main option list and reads one integer choice from stdin.
- *
- * Options that require data loaded are visually dimmed if no data is present.
- * Invalid input (non-integer) clears the stream and returns -1 to avoid
- * an infinite busy loop.
- *
- * @return Integer option chosen by the user, or -1 on bad input.
  */
 int Menu::showMainMenu() const
 {
@@ -117,11 +107,11 @@ int Menu::showMainMenu() const
     {
         cin.clear();
         string dummy;
-        getline(cin, dummy); // clear bad input
+        getline(cin, dummy);
         return -1;
     }
     string dummy;
-    getline(cin, dummy); // clear the remaining newline
+    getline(cin, dummy);
     return choice;
 }
 
@@ -145,7 +135,7 @@ void Menu::showNotImplemented() const
     waitEnter();
 }
 
-/** @brief Blocks until the user presses Enter, flushing any stale input first. */
+/** @brief Blocks until the user presses Enter. */
 void Menu::waitEnter() const
 {
     cout << "\n  Press Enter to continue...";
@@ -153,24 +143,16 @@ void Menu::waitEnter() const
     getline(cin, dummy);
 }
 
-/**
- * @brief [T1.2] Prompts for both file paths, invokes the Parser and stores
- *        the result in `data`.
- *
- * On success dataLoaded is set to true and the file paths are remembered for
- * display in the header.  On failure the existing data is left unchanged so
- * the user can retry without losing a previously good load.
- */
+// ─── File loading (T1.2) ──────────────────────────────────────────────────
+
 void Menu::handleLoadFiles()
 {
     printHeader();
     cout << "  -- Load Input Files --\n\n";
 
     string rFile, cFile;
-
     cout << "  Live-ranges file path : ";
     getline(cin, rFile);
-
     cout << "  Config file path      : ";
     getline(cin, cFile);
 
@@ -195,13 +177,8 @@ void Menu::handleLoadFiles()
     waitEnter();
 }
 
-/**
- * @brief [T1.2] Dumps all parsed live ranges and configuration to the terminal.
- *
- * Iterates over the raw LiveRange vector (in parse order) and prints each
- * variable with its annotated program points.  Also prints the active
- * configuration (registers, algorithm, parameter).
- */
+// ─── Show data (T1.2) ─────────────────────────────────────────────────────
+
 void Menu::handleShowData() const
 {
     if (!dataLoaded)
@@ -253,8 +230,68 @@ void Menu::handleShowData() const
     waitEnter();
 }
 
+static void printAndWrite(const AllocationResult& result,
+                          const string&           outputFile)
+{
+    cout << "\n  -- Result --\n\n";
+    cout << "  Webs : " << result.webs.size() << "\n";
+
+    for (const auto& w : result.webs) {
+        cout << "  web" << w.id << " [" << (w.isSpilled() ? "M" : "r" + to_string(w.reg)) << "]: ";
+        vector<ProgramPoint> sorted = w.points;
+        sort(sorted.begin(), sorted.end());
+        for (size_t i = 0; i < sorted.size(); ++i) {
+            cout << sorted[i].line;
+            if (sorted[i].marker != '\0') cout << sorted[i].marker;
+            if (i + 1 < sorted.size()) cout << ", ";
+        }
+        cout << "\n";
+    }
+
+    cout << "\n  Registers used : " << result.registersUsed << "\n";
+    if (!result.feasible)
+        cout << "  [!] Allocation not feasible with the given register count.\n";
+
+    if (!outputFile.empty()) {
+        ofstream out(outputFile);
+        if (!out.is_open()) {
+            cerr << "[ERRO] Cannot write to '" << outputFile << "'\n";
+        } else {
+            out << "# Total number of webs followed by the listing of the program points of each one\n";
+            out << "# program points in each web are sorted in ascending order\n";
+            out << "webs: " << result.webs.size() << "\n";
+
+            for (const auto& w : result.webs) {
+                out << "web" << w.id << ": ";
+                vector<ProgramPoint> sorted = w.points;
+                sort(sorted.begin(), sorted.end());
+                for (size_t i = 0; i < sorted.size(); ++i) {
+                    out << sorted[i].line;
+                    if (sorted[i].marker != '\0') out << sorted[i].marker;
+                    if (i + 1 < sorted.size()) out << ",";
+                }
+                out << "\n";
+            }
+
+            out << "# Total number of registers used, followed by assignment to webs\n";
+            out << "registers: " << result.registersUsed << "\n";
+
+            for (const auto& w : result.webs) {
+                if (w.isSpilled())
+                    out << "M: web" << w.id << "\n";
+                else
+                    out << "r" << w.reg << ": web" << w.id << "\n";
+            }
+
+            cout << "  Output written to: " << outputFile << "\n";
+        }
+    }
+}
+
+// ─── T2.1: Basic allocation ───────────────────────────────────────────────
+
 /**
- * @brief [T2.1] Greedy graph-coloring register allocation.
+ * @brief [T2.1] Greedy graph-colouring register allocation.
  *
  * Builds the interference graph, runs ColorGraph::colorGraph, prints the
  * result to the terminal, and writes the output file.
@@ -289,14 +326,20 @@ void Menu::handleBasicAllocation() const
     waitEnter();
 }
 
+// ─── T2.2: Spilling allocation ────────────────────────────────────────────
+
 /**
- * @brief [T2.2] Greedy coloring with web spilling (up to K webs).
+ * @brief [T2.2] Greedy colouring with web spilling (up to K webs).
  *
- * When basic coloring fails with the given register count, this variant
+ * When basic colouring fails with the given register count, this variant
  * selects up to K webs to spill (assign to memory), removes them from the
- * interference graph, and retries coloring.
+ * interference graph, and retries colouring.
  *
- * @note Not implemented yet.
+ * Spilling heuristic:
+ *   1st priority – web with highest degree (most interference edges).
+ *   Tie-break    – web with fewest program points (cheapest memory cost).
+ *
+ * @complexity O(K * W^2).
  */
 void Menu::handleSpillingAllocation() const
 {
@@ -307,12 +350,24 @@ void Menu::handleSpillingAllocation() const
     }
     printHeader();
     cout << "  -- Allocation with Web Spilling (T2.2) --\n";
-    cout << "  K = " << data.config.algorithmParam << "\n";
-    showNotImplemented();
+    cout << "  Registers available : " << data.config.registers << "\n";
+    cout << "  Max webs to spill K : " << data.config.algorithmParam << "\n";
+
+    Allocator        alloc;
+    AllocationResult result = alloc.runSpilling(data);
+
+    printAndWrite(result, data.config.outputFile);
+    waitEnter();
 }
 
+// ─── T2.3: Splitting allocation ──────────────────────────────────────────
+
 /**
- * @brief [T2.3] Greedy coloring with web splitting (up to K webs).
+ * @brief [T2.3] Greedy colouring with web splitting (up to K webs).
+ *
+ * When basic colouring fails with the given register count, this variant
+ * selects up to K webs to split (divide into multiple parts), rebuilds the
+ * interference graph, and retries colouring.
  *
  * When basic coloring fails, this variant splits up to K webs at chosen
  * program points, reduces interference graph connectivity, and retries.
@@ -356,11 +411,8 @@ void Menu::handleSplittingAllocation() const
     waitEnter();
 }
 
-/**
- * @brief [T2.4] Custom register allocation algorithm (free choice).
- *
- * @note Not implemented yet.
- */
+// ─── T2.4: stub ──────────────────────────────────────────────────────────
+
 void Menu::handleFreeAllocation() const
 {
     if (!dataLoaded)
@@ -412,14 +464,7 @@ void Menu::printAllocationResult(const AllocationResult &result) const
 
 /**
  * @brief Serialises an AllocationResult to a plain-text file.
- *
- * Follows the output format from Figures 11 and 12 of the project spec:
- *  - Section 1: web list with sorted program points
- *  - Section 2: register-to-web assignment (or "M" for spilled webs)
- *
- * @param result    The allocation to write.
- * @param filename  Destination file path.
- * @complexity O(W * P) where W = number of webs, P = max points per web.
+ * @complexity O(W * P).
  */
 void Menu::writeOutput(const AllocationResult &result,
                        const string &filename)
@@ -431,7 +476,6 @@ void Menu::writeOutput(const AllocationResult &result,
         return;
     }
 
-    // Section 1: webs
     out << "# Total number of webs followed by the listing of the program points of each one\n";
     out << "# program points in each web are sorted in ascending order\n";
     out << "webs: " << result.webs.size() << "\n";
@@ -439,7 +483,6 @@ void Menu::writeOutput(const AllocationResult &result,
     for (const auto &w : result.webs)
         out << "web" << w.id << ": " << w.getPointsAsString() << "\n";
 
-    // Section 2: register assignment
     out << "# Total number of registers used, followed by assignment to webs\n";
     out << "registers: " << result.registersUsed << "\n";
 
