@@ -292,7 +292,7 @@
               </div>
             </div>
             <div class="highlight">
-              <p><strong>Objective:</strong> use at most K physical registers, minimize memory access, and still produce a correct allocation. The challenge is that correctness depends on a global conflict structure, not on one variable at a time.</p>
+              <p><strong>Objective:</strong> use at most N physical registers, minimize memory access, and still produce a correct allocation. The challenge is that correctness depends on a global conflict structure, not on one variable at a time.</p>
             </div>
           </div>
           <div>
@@ -332,10 +332,10 @@
             <div class="card red">
               <div class="tag red">NP-hard / NP-complete core</div>
               <h3>Why exact is rejected</h3>
-              <p>With W webs and K registers, a brute force exact search can test up to <code>K^W</code> assignments. That explodes even for small graphs.</p>
+              <p>With W webs and N registers, a brute force exact search can test up to <code>N^W</code> assignments. That explodes even for small graphs.</p>
               <div class="code-block" style="margin-top:12px;">
                 <span class="cm">// exact but infeasible</span><br />
-                for each coloring in K^W:<br />
+                for each coloring in N^W:<br />
                 &nbsp;&nbsp;if every edge has different colors:<br />
                 &nbsp;&nbsp;&nbsp;&nbsp;return coloring
               </div>
@@ -353,26 +353,39 @@
           <div>
             <div class="diagram">
               <svg viewBox="0 0 420 310" aria-label="NP and heuristic diagram">
-                <ellipse cx="175" cy="150" rx="150" ry="120" fill="rgba(6,182,212,0.07)" stroke="rgba(6,182,212,0.45)" stroke-width="2"/>
-                <ellipse cx="130" cy="160" rx="75" ry="60" fill="rgba(167,139,250,0.08)" stroke="rgba(167,139,250,0.55)" stroke-width="2"/>
-                <text x="175" y="48" fill="#22d3ee" font-family="JetBrains Mono" font-size="15" text-anchor="middle">NP</text>
-                <text x="130" y="154" fill="#c4b5fd" font-family="JetBrains Mono" font-size="14" text-anchor="middle">P</text>
-                <text x="236" y="142" fill="#fbbf24" font-family="JetBrains Mono" font-size="12" text-anchor="middle">NP-complete</text>
-                <text x="236" y="164" fill="#fbbf24" font-family="Space Grotesk" font-size="13" text-anchor="middle">k-coloring</text>
-                <text x="236" y="184" fill="#fbbf24" font-family="Space Grotesk" font-size="13" text-anchor="middle">3-SAT</text>
-                <path d="M280 200 C330 210 360 238 378 270" fill="none" stroke="#f87171" stroke-width="2"/>
-                <text x="350" y="246" fill="#f87171" font-family="JetBrains Mono" font-size="12" text-anchor="middle">exact search</text>
-                <text x="350" y="264" fill="#f87171" font-family="JetBrains Mono" font-size="12" text-anchor="middle">blows up</text>
-                <path d="M220 215 C190 245 145 257 95 267" fill="none" stroke="#6ee7b7" stroke-width="2"/>
-                <text x="98" y="246" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12" text-anchor="middle">heuristics</text>
-                <text x="98" y="264" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12" text-anchor="middle">finish fast</text>
+                <defs>
+                  <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                  </marker>
+                </defs>
+
+                <rect x="34" y="38" width="352" height="64" rx="12" fill="rgba(245,158,11,0.10)" stroke="rgba(245,158,11,0.55)" stroke-width="1.8"/>
+                <text x="210" y="65" fill="#fbbf24" font-family="JetBrains Mono" font-size="13" font-weight="700" text-anchor="middle">Register allocation model</text>
+                <text x="210" y="86" fill="#f8fafc" font-family="Space Grotesk" font-size="13" text-anchor="middle">webs = nodes · interferences = edges · registers = colors</text>
+
+                <line x1="210" y1="105" x2="210" y2="132" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow3)"/>
+
+                <rect x="52" y="136" width="316" height="58" rx="12" fill="rgba(248,113,113,0.10)" stroke="rgba(248,113,113,0.60)" stroke-width="1.8"/>
+                <text x="210" y="160" fill="#f87171" font-family="JetBrains Mono" font-size="13" font-weight="700" text-anchor="middle">Exact graph coloring is NP-hard</text>
+                <text x="210" y="181" fill="#f8fafc" font-family="Space Grotesk" font-size="13" text-anchor="middle">brute force can grow as N^W assignments</text>
+
+                <line x1="130" y1="198" x2="130" y2="226" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow3)"/>
+                <line x1="290" y1="198" x2="290" y2="226" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow3)"/>
+
+                <rect x="35" y="232" width="150" height="54" rx="12" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.55)" stroke-width="1.6"/>
+                <text x="110" y="255" fill="#f87171" font-family="JetBrains Mono" font-size="12" font-weight="700" text-anchor="middle">Exact search</text>
+                <text x="110" y="275" fill="#f8fafc" font-family="Space Grotesk" font-size="12" text-anchor="middle">rejected</text>
+
+                <rect x="235" y="232" width="150" height="54" rx="12" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.55)" stroke-width="1.6"/>
+                <text x="310" y="255" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12" font-weight="700" text-anchor="middle">Heuristics</text>
+                <text x="310" y="275" fill="#f8fafc" font-family="Space Grotesk" font-size="12" text-anchor="middle">used in project</text>
               </svg>
               <div class="caption">Exact optimal coloring is theoretically clean but computationally unrealistic.</div>
             </div>
             <table style="margin-top:16px;">
               <thead><tr><th>Approach</th><th>Worst case</th><th>Used?</th></tr></thead>
               <tbody>
-                <tr><td>Brute force coloring</td><td class="td-red">O(K^W)</td><td class="td-red">Rejected</td></tr>
+                <tr><td>Brute force coloring</td><td class="td-red">O(N^W)</td><td class="td-red">Rejected</td></tr>
                 <tr><td>Greedy simplification</td><td class="td-hl">Polynomial</td><td class="td-green">Yes</td></tr>
                 <tr><td>Spill / split repairs</td><td class="td-gold">Repeated polynomial</td><td class="td-green">Yes</td></tr>
               </tbody>
@@ -434,8 +447,8 @@
             </div>
             <div class="section-divider">Complexity</div>
             <div class="card gold">
-              <p>Parsing is line-by-line. Inserting program points into ordered sets costs <code>O(log P)</code>.</p>
-              <div class="highlight"><p><strong>Parser complexity:</strong> <code>O(L · P log P)</code>, where L is input lines and P is points per range.</p></div>
+              <p>Parsing is line-by-line. The Doxygen documentation counts the work as tokens processed per input line.</p>
+              <div class="highlight"><p><strong>Parser complexity:</strong> <code>O(L · P)</code>, where L is input lines and P is points per range.</p></div>
             </div>
           </div>
         </div>
@@ -459,7 +472,7 @@
               <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Add edges for interference</strong><span>If two webs are live at the same line, add an edge, except the safe last-use/definition reuse case.</span></div></div>
             </div>
             <div class="highlight">
-              <p><strong>Complexity:</strong> web merging is roughly <code>O(R² · P)</code> per variable with set intersections. Interference graph construction checks pairs of webs: <code>O(W² · P)</code> plus edge insertion.</p>
+              <p><strong>Complexity:</strong> web merging is roughly <code>O(R² · P)</code> per variable with set intersections. Doxygen documents interference checks as <code>O(W² · P log P)</code>.</p>
             </div>
           </div>
           <div>
@@ -477,7 +490,7 @@
                 <rect x="300" y="188" width="160" height="60" rx="12" fill="rgba(245,158,11,0.12)" stroke="#fbbf24"/><text x="380" y="213" fill="#f8fafc" font-family="JetBrains Mono" font-size="12" text-anchor="middle">web1: t</text><text x="380" y="232" fill="#94a3b8" font-family="JetBrains Mono" font-size="11" text-anchor="middle">3+..6-</text>
                 <line x1="380" y1="150" x2="380" y2="185" stroke="#f87171" stroke-width="2" stroke-dasharray="5 5"/>
                 <text x="398" y="172" fill="#f87171" font-family="JetBrains Mono" font-size="11">interfere</text>
-                <text x="86" y="292" fill="#22d3ee" font-family="JetBrains Mono" font-size="13">Interference graph</text>
+                <text x="36" y="292" fill="#22d3ee" font-family="JetBrains Mono" font-size="13">Interference graph</text>
                 <circle cx="225" cy="300" r="32" fill="rgba(6,182,212,0.12)" stroke="#22d3ee" stroke-width="2"/><text x="225" y="305" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web0</text>
                 <circle cx="355" cy="300" r="32" fill="rgba(245,158,11,0.12)" stroke="#fbbf24" stroke-width="2"/><text x="355" y="305" fill="#f8fafc" font-family="JetBrains Mono" font-size="13" text-anchor="middle">web1</text>
                 <line x1="257" y1="300" x2="323" y2="300" stroke="#f87171" stroke-width="3"/>
@@ -501,18 +514,18 @@
           <div>
             <div class="section-divider">Algorithm</div>
             <div class="steps">
-              <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Find node with degree &lt; K</strong><span>It can always be colored later, so push it to the stack and temporarily remove it.</span></div></div>
+              <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Find node with degree &lt; N</strong><span>It can always be colored later, so push it to the stack and temporarily remove it.</span></div></div>
               <div class="step"><div class="step-num">2</div><div class="step-body"><strong>If no such node exists</strong><span>The graph is too constrained. Basic coloring spills a selected node to memory, which makes the result infeasible for pure basic mode.</span></div></div>
               <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Pop stack and color</strong><span>Choose the smallest register not used by already-colored neighbors.</span></div></div>
             </div>
             <div class="highlight">
-              <p><strong>Complexity in our implementation:</strong> <code>O(W · (W + E) + W · K)</code>; with dense graphs this becomes <code>O(W³)</code>. The graph construction cost is separate.</p>
+              <p><strong>Doxygen complexity:</strong> <code>O(W² · N)</code>, where W is the number of webs and N is the number of registers. The graph construction cost is separate.</p>
             </div>
             <div class="card red" style="margin-top:16px;">
               <div class="tag red">Limitations</div>
               <ul>
                 <li>It is not optimal: order and spill choice matter.</li>
-                <li>If K is small, it can produce memory spills.</li>
+                <li>If N is small, it can produce memory spills.</li>
                 <li>It does not know whether spilling or splitting would be cheaper.</li>
               </ul>
             </div>
@@ -569,7 +582,7 @@
               <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Lower web id</strong><span>Final deterministic tie-break for reproducible output.</span></div></div>
             </div>
             <div class="highlight">
-              <p><strong>Complexity:</strong> up to S spill attempts. Each attempt colors and scans victims, so approximately <code>O(S · (W(W+E) + W·K))</code>.</p>
+              <p><strong>Doxygen complexity:</strong> up to K spill attempts, documented from the menu handler as <code>O(K · W²)</code>.</p>
             </div>
           </div>
           <div>
@@ -629,7 +642,7 @@
               </tbody>
             </table>
             <div class="highlight">
-              <p><strong>Complexity:</strong> max-degree spill has similar scanning complexity, <code>O(S · (W+E))</code> for victim choice, but worse solution quality because it ignores usage cost.</p>
+              <p><strong>Complexity:</strong> victim choice uses degree scanning; repeated inside the spilling flow it follows the same documented order, <code>O(K · W²)</code>, but with worse solution quality.</p>
             </div>
           </div>
         </div>
@@ -681,7 +694,7 @@
               <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Higher degree</strong><span>If still tied, split the more constrained web.</span></div></div>
             </div>
             <div class="highlight">
-              <p><strong>Complexity:</strong> up to T split attempts. Each split simulates candidate cuts and rebuilds the graph, approximately <code>O(T · (W²·P + W(W+E)))</code>.</p>
+              <p><strong>Implementation estimate:</strong> splitting has no explicit Doxygen bound. Up to T split attempts rebuild the graph and simulate cuts, roughly <code>O(T · (W²·P log P + candidate simulation))</code>.</p>
             </div>
           </div>
         </div>
@@ -759,7 +772,7 @@
               </div>
             </div>
             <div class="highlight">
-              <p><strong>Complexity:</strong> if F repair attempts are allowed, worst case is roughly <code>O(F · (W²·P + W(W+E) + candidate simulation))</code>. It is still heuristic and polynomial per attempt.</p>
+              <p><strong>Complexity:</strong> T2.4 is a stub in the code, so Doxygen has no final bound. Planned F repair attempts would combine graph rebuild, coloring, splitting and spilling costs.</p>
             </div>
           </div>
           <div>
@@ -782,20 +795,20 @@
       <div>
         <div class="slide-num">12 - General Complexity Table</div>
         <h2 class="slide-title">Complexity summary<br />for the full pipeline</h2>
-        <p class="slide-sub">Definitions: L input lines, R live ranges for a variable, P points per range/web, W webs, E graph edges, K registers, S spill attempts, T split attempts.</p>
+        <p class="slide-sub">Definitions: L input lines, R live ranges for a variable, P points per range/web, W webs, N registers, K spill/split limit, T split attempts.</p>
         <div class="accent-line"></div>
         <table>
           <thead>
             <tr><th>Stage</th><th>Main data structure</th><th>Worst-case complexity</th><th>Notes</th></tr>
           </thead>
           <tbody>
-            <tr><td>Parse files</td><td><code>vector</code>, <code>set&lt;ProgramPoint&gt;</code></td><td class="td-hl">O(L · P log P)</td><td>Ordered insertions while reading points.</td></tr>
+            <tr><td>Parse files</td><td><code>vector</code>, <code>set&lt;ProgramPoint&gt;</code></td><td class="td-hl">O(L · P)</td><td>Doxygen: L lines, P points per line.</td></tr>
             <tr><td>Build webs</td><td><code>map</code>, <code>set</code></td><td class="td-hl">O(R² · P)</td><td>Per variable, repeatedly checks overlapping ranges.</td></tr>
-            <tr><td>Build interference graph</td><td><code>Graph&lt;int&gt;</code>, line sets</td><td class="td-hl">O(W² · P)</td><td>Pairwise web checks; dense graph has E = O(W²).</td></tr>
-            <tr><td>Basic coloring</td><td>stack + active mask</td><td class="td-gold">O(W · (W+E) + W·K)</td><td>Dense case approaches O(W³).</td></tr>
-            <tr><td>Spilling</td><td>Chaitin cost scan</td><td class="td-gold">O(S · (W(W+E)+W·K))</td><td>Repeats coloring and victim choice up to S times.</td></tr>
-            <tr><td>Splitting</td><td>cut simulation + graph rebuild</td><td class="td-gold">O(T · (W²·P + W(W+E)))</td><td>Extra cost comes from evaluating candidate cuts.</td></tr>
-            <tr><td>Exact optimal coloring</td><td>search tree</td><td class="td-red">O(K^W)</td><td>Rejected because it is exponential.</td></tr>
+            <tr><td>Build interference graph</td><td><code>Graph&lt;int&gt;</code>, line sets</td><td class="td-hl">O(W² · P log P)</td><td>Doxygen pairwise construction bound.</td></tr>
+            <tr><td>Basic coloring</td><td>stack + active mask</td><td class="td-gold">O(W² · N)</td><td>Doxygen: W webs, N registers.</td></tr>
+            <tr><td>Spilling</td><td>Chaitin cost scan</td><td class="td-gold">O(K · W²)</td><td>Doxygen menu bound for up to K spills.</td></tr>
+            <tr><td>Splitting</td><td>cut simulation + graph rebuild</td><td class="td-gold">Implementation estimate</td><td>No explicit Doxygen bound; graph rebuild dominates plus cut simulation.</td></tr>
+            <tr><td>Exact optimal coloring</td><td>search tree</td><td class="td-red">O(N^W)</td><td>Rejected because it is exponential.</td></tr>
           </tbody>
         </table>
         <div class="highlight">
@@ -831,17 +844,17 @@
                   </marker>
                 </defs>
                 <g font-family="Space Grotesk" font-size="13" font-weight="600" text-anchor="middle">
-                  <rect x="105" y="20" width="210" height="42" rx="9" fill="rgba(37,99,235,0.18)" stroke="#3b82f6"/><text x="210" y="46" fill="#f8fafc">Menu::handleLoadFiles()</text>
-                  <rect x="105" y="88" width="210" height="42" rx="9" fill="rgba(6,182,212,0.14)" stroke="#22d3ee"/><text x="210" y="114" fill="#f8fafc">Parser::parse()</text>
-                  <rect x="105" y="156" width="210" height="42" rx="9" fill="rgba(6,182,212,0.14)" stroke="#22d3ee"/><text x="210" y="182" fill="#f8fafc">ParseResult</text>
-                  <rect x="105" y="224" width="210" height="42" rx="9" fill="rgba(245,158,11,0.14)" stroke="#fbbf24"/><text x="210" y="250" fill="#f8fafc">WebBuilder::buildWebs()</text>
-                  <rect x="105" y="292" width="210" height="42" rx="9" fill="rgba(245,158,11,0.14)" stroke="#fbbf24"/><text x="210" y="318" fill="#f8fafc">InterferenceGraph(webs)</text>
-                  <rect x="105" y="360" width="210" height="42" rx="9" fill="rgba(167,139,250,0.14)" stroke="#c4b5fd"/><text x="210" y="386" fill="#f8fafc">Color / Spill / Split</text>
-                  <rect x="105" y="428" width="210" height="42" rx="9" fill="rgba(52,211,153,0.14)" stroke="#6ee7b7"/><text x="210" y="454" fill="#f8fafc">AllocationResult</text>
-                  <rect x="105" y="496" width="210" height="42" rx="9" fill="rgba(52,211,153,0.14)" stroke="#6ee7b7"/><text x="210" y="522" fill="#f8fafc">writeOutput()</text>
+                  <rect x="105" y="4" width="210" height="42" rx="9" fill="rgba(37,99,235,0.18)" stroke="#3b82f6"/><text x="210" y="30" fill="#f8fafc">Menu::handleLoadFiles()</text>
+                  <rect x="105" y="67" width="210" height="42" rx="9" fill="rgba(6,182,212,0.14)" stroke="#22d3ee"/><text x="210" y="93" fill="#f8fafc">Parser::parse()</text>
+                  <rect x="105" y="130" width="210" height="42" rx="9" fill="rgba(6,182,212,0.14)" stroke="#22d3ee"/><text x="210" y="156" fill="#f8fafc">ParseResult</text>
+                  <rect x="105" y="193" width="210" height="42" rx="9" fill="rgba(245,158,11,0.14)" stroke="#fbbf24"/><text x="210" y="219" fill="#f8fafc">WebBuilder::buildWebs()</text>
+                  <rect x="105" y="256" width="210" height="42" rx="9" fill="rgba(245,158,11,0.14)" stroke="#fbbf24"/><text x="210" y="282" fill="#f8fafc">InterferenceGraph(webs)</text>
+                  <rect x="105" y="319" width="210" height="42" rx="9" fill="rgba(167,139,250,0.14)" stroke="#c4b5fd"/><text x="210" y="345" fill="#f8fafc">Color / Spill / Split</text>
+                  <rect x="105" y="382" width="210" height="42" rx="9" fill="rgba(52,211,153,0.14)" stroke="#6ee7b7"/><text x="210" y="408" fill="#f8fafc">AllocationResult</text>
+                  <rect x="105" y="445" width="210" height="42" rx="9" fill="rgba(52,211,153,0.14)" stroke="#6ee7b7"/><text x="210" y="471" fill="#f8fafc">writeOutput()</text>
                 </g>
                 <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr13)">
-                  <line x1="210" y1="62" x2="210" y2="88"/><line x1="210" y1="130" x2="210" y2="156"/><line x1="210" y1="198" x2="210" y2="224"/><line x1="210" y1="266" x2="210" y2="292"/><line x1="210" y1="334" x2="210" y2="360"/><line x1="210" y1="402" x2="210" y2="428"/><line x1="210" y1="470" x2="210" y2="496"/>
+                  <line x1="210" y1="46" x2="210" y2="67"/><line x1="210" y1="109" x2="210" y2="130"/><line x1="210" y1="172" x2="210" y2="193"/><line x1="210" y1="235" x2="210" y2="256"/><line x1="210" y1="298" x2="210" y2="319"/><line x1="210" y1="361" x2="210" y2="382"/><line x1="210" y1="424" x2="210" y2="445"/>
                 </g>
               </svg>
               <div class="caption">From loading the TXT files to writing the final allocation output.</div>
