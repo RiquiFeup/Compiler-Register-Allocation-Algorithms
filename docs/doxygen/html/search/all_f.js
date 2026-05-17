@@ -9,5 +9,5 @@ var searchData=
   ['removevertex_6',['removeVertex',['../classGraph.html#af9c903104ad69a7782979fa9caedf163',1,'Graph']]],
   ['reverse_7',['reverse',['../classEdge.html#a6c1e5191f85afbd20cf6198815c9b079',1,'Edge']]],
   ['run_8',['run',['../classMenu.html#a35656cd130e24d69383a5c9d0a73a38c',1,'Menu']]],
-  ['runfree_9',['runFree',['../classFree.html#afceafd59f39eab9985bffd4f889694f0',1,'Free']]]
+  ['runfree_9',['runFree',['../classFree.html#a601a8469c001631cf57930a3f8e51289',1,'Free']]]
 ];

@@ -77,7 +77,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Parses the two input files (ranges + config) into a <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>.  
+<p>Parses input files (ranges and config) into a <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>.  
  <a href="classParser.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Parser_8h_source.html">Parser.h</a>&gt;</code></p>
@@ -85,33 +85,38 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a47a9d626549c000ff49d0b395aeac193" id="r_a47a9d626549c000ff49d0b395aeac193"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structParseResult.html">ParseResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a47a9d626549c000ff49d0b395aeac193">parse</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;rangesFile, <a class="el" href="classEdge.html">const</a> std::string &amp;configFile) <a class="el" href="classEdge.html">const</a></td></tr>
-<tr class="memdesc:a47a9d626549c000ff49d0b395aeac193"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads and parses the live-ranges file and the config file.  <br /></td></tr>
+<tr class="memdesc:a47a9d626549c000ff49d0b395aeac193"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses the live-ranges and config files.  <br /></td></tr>
 <tr class="separator:a47a9d626549c000ff49d0b395aeac193"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:a4e68ee53a67dfb1162928560b18e4b63" id="r_a4e68ee53a67dfb1162928560b18e4b63"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a4e68ee53a67dfb1162928560b18e4b63">parseRangesFile</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;<a class="el" href="classEdge.html">filename</a>, <a class="el" href="structParseResult.html">ParseResult</a> &amp;<a class="el" href="classEdge.html">res</a>) <a class="el" href="classEdge.html">const</a></td></tr>
+<tr class="memdesc:a4e68ee53a67dfb1162928560b18e4b63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses the entire ranges file line by line.  <br /></td></tr>
 <tr class="separator:a4e68ee53a67dfb1162928560b18e4b63"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0f9e1a883d9e43892e2ae35678fc02bd" id="r_a0f9e1a883d9e43892e2ae35678fc02bd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a0f9e1a883d9e43892e2ae35678fc02bd">parseConfigFile</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;<a class="el" href="classEdge.html">filename</a>, <a class="el" href="structParseResult.html">ParseResult</a> &amp;<a class="el" href="classEdge.html">res</a>) <a class="el" href="classEdge.html">const</a></td></tr>
+<tr class="memdesc:a0f9e1a883d9e43892e2ae35678fc02bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses the entire config file line by line.  <br /></td></tr>
 <tr class="separator:a0f9e1a883d9e43892e2ae35678fc02bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7140a19aabc13809b05b08728e6f08aa" id="r_a7140a19aabc13809b05b08728e6f08aa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a7140a19aabc13809b05b08728e6f08aa">parseRangeLine</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;line, <a class="el" href="structParseResult.html">ParseResult</a> &amp;<a class="el" href="classEdge.html">res</a>) <a class="el" href="classEdge.html">const</a></td></tr>
-<tr class="memdesc:a7140a19aabc13809b05b08728e6f08aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses one live-range line of the form "varName: p1+,p2,p3-".  <br /></td></tr>
+<tr class="memdesc:a7140a19aabc13809b05b08728e6f08aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a single live-range line and updates the result.  <br /></td></tr>
 <tr class="separator:a7140a19aabc13809b05b08728e6f08aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a599843c9836589f7b5b61e8b8b411a0a" id="r_a599843c9836589f7b5b61e8b8b411a0a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a599843c9836589f7b5b61e8b8b411a0a">parseConfigLine</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;line, <a class="el" href="structParseResult.html">ParseResult</a> &amp;<a class="el" href="classEdge.html">res</a>) <a class="el" href="classEdge.html">const</a></td></tr>
-<tr class="memdesc:a599843c9836589f7b5b61e8b8b411a0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses one config line of the form "key: value".  <br /></td></tr>
+<tr class="memdesc:a599843c9836589f7b5b61e8b8b411a0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a single config line and updates the result.  <br /></td></tr>
 <tr class="separator:a599843c9836589f7b5b61e8b8b411a0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5d37f942a92b182eeeb7d67b9c70b8b4" id="r_a5d37f942a92b182eeeb7d67b9c70b8b4"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a5d37f942a92b182eeeb7d67b9c70b8b4">trim</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;<a class="el" href="classEdge.html">s</a>) <a class="el" href="classEdge.html">const</a></td></tr>
+<tr class="memdesc:a5d37f942a92b182eeeb7d67b9c70b8b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes leading and trailing whitespace.  <br /></td></tr>
 <tr class="separator:a5d37f942a92b182eeeb7d67b9c70b8b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aebd433216ca028dbd948065fb97b63db" id="r_aebd433216ca028dbd948065fb97b63db"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#aebd433216ca028dbd948065fb97b63db">stripComment</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;line) <a class="el" href="classEdge.html">const</a></td></tr>
+<tr class="memdesc:aebd433216ca028dbd948065fb97b63db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Strips inline comments starting with '//'.  <br /></td></tr>
 <tr class="separator:aebd433216ca028dbd948065fb97b63db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad911c02d00dc8be6735365fbfa4a9ea7" id="r_ad911c02d00dc8be6735365fbfa4a9ea7"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#ad911c02d00dc8be6735365fbfa4a9ea7">splitBy</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;<a class="el" href="classEdge.html">s</a>, <a class="el" href="classEdge.html">char</a> <a class="el" href="classEdge.html">sep</a>) <a class="el" href="classEdge.html">const</a></td></tr>
+<tr class="memdesc:ad911c02d00dc8be6735365fbfa4a9ea7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits a string by a given character separator.  <br /></td></tr>
 <tr class="separator:ad911c02d00dc8be6735365fbfa4a9ea7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a493230948643ee29be46455c3eca8459" id="r_a493230948643ee29be46455c3eca8459"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classParser.html#a493230948643ee29be46455c3eca8459">toInt</a> (<a class="el" href="classEdge.html">const</a> std::string &amp;<a class="el" href="classEdge.html">s</a>) <a class="el" href="classEdge.html">const</a></td></tr>
+<tr class="memdesc:a493230948643ee29be46455c3eca8459"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a string to an integer, throwing on failure.  <br /></td></tr>
 <tr class="separator:a493230948643ee29be46455c3eca8459"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Parses the two input files (ranges + config) into a <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>. </p>
-<p>All data-type definitions (<a class="el" href="structLiveRange.html" title="One raw live-range entry as read from the ranges input file.">LiveRange</a>, <a class="el" href="structProgramPoint.html" title="A single annotated instruction line number inside a live range.">ProgramPoint</a>, <a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a>, <a class="el" href="structConfig.html" title="All settings parsed from the registers / algorithm config file.">Config</a>, <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>, AlgorithmType) live in <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">DataTypes.h</a>. This class only provides the parsing logic. </p>
+<div class="textblock"><p>Parses input files (ranges and config) into a <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a47a9d626549c000ff49d0b395aeac193" name="a47a9d626549c000ff49d0b395aeac193"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a47a9d626549c000ff49d0b395aeac193">&#9670;&#160;</a></span>parse()</h2>
@@ -139,18 +144,19 @@ Private Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Reads and parses the live-ranges file and the config file. </p>
-<p>Parses both input files and returns an aggregated <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>.</p>
+<p>Parses the live-ranges and config files. </p>
+<p>Parses input files into a <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">rangesFile</td><td>Path to the live-ranges input file. </td></tr>
-    <tr><td class="paramname">configFile</td><td>Path to the register / algorithm config file. </td></tr>
+    <tr><td class="paramname">configFile</td><td>Path to the config file. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> with success=false on any I/O or parse error. </dd></dl>
-<dl class="section user"><dt>Complexity:\n O(L * P) where L = lines in the ranges file, P = points per line.</dt><dd></dd></dl>
-<dl class="section user"><dt>Complexity:\n O(L * P) – L lines in ranges file, P points per line.</dt><dd></dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> containing the parsed data or failure state.</dd></dl>
+<dl class="section user"><dt>Complexity: O(L * P) where L is lines and P is points per line.</dt><dd></dd></dl>
+<p>Processes both the live ranges and the configuration file.</p>
+<dl class="section user"><dt>Complexity: O(L * P) where L is lines and P is points per line.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -188,6 +194,17 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Parses the entire config file line by line. </p>
+<p>Parses the configuration file.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">filename</td><td>Path to the file. </td></tr>
+    <tr><td class="paramname">res</td><td>The <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> to update.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section user"><dt>Complexity: O(L) where L is lines.</dt><dd></dd></dl>
+
 </div>
 </div>
 <a id="a599843c9836589f7b5b61e8b8b411a0a" name="a599843c9836589f7b5b61e8b8b411a0a"></a>
@@ -224,12 +241,17 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Parses one config line of the form "key: value". </p>
-<p>Recognised keys:</p><ul>
-<li>"registers" → integer ≥ 1</li>
-<li>"algorithm" → basic | spilling,K | splitting,K | free</li>
-</ul>
-<dl class="section user"><dt>Complexity:\n O(1).</dt><dd></dd></dl>
+<p>Parses a single config line and updates the result. </p>
+<p>Parses one config line.</p>
+<p>Recognises keys for registers and algorithm selection.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">line</td><td>The raw line string. </td></tr>
+    <tr><td class="paramname">res</td><td>The <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> to update.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section user"><dt>Complexity: O(1)</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -267,13 +289,17 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Parses one live-range line of the form "varName: p1+,p2,p3-". </p>
-<p>Each token after the colon becomes a <a class="el" href="structProgramPoint.html" title="A single annotated instruction line number inside a live range.">ProgramPoint</a>:</p><ul>
-<li>trailing '+' → definition (isDef())</li>
-<li>trailing '-' → last use (isLastUse())</li>
-<li>no suffix → intermediate point</li>
-</ul>
-<dl class="section user"><dt>Complexity:\n O(P) where P = number of comma-separated tokens.</dt><dd></dd></dl>
+<p>Parses a single live-range line and updates the result. </p>
+<p>Parses one live-range line.</p>
+<p>Extracts variable name and program points.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">line</td><td>The raw line string. </td></tr>
+    <tr><td class="paramname">res</td><td>The <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> to update.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section user"><dt>Complexity: O(P) where P is the number of tokens.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -311,6 +337,17 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Parses the entire ranges file line by line. </p>
+<p>Parses the live-ranges file.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">filename</td><td>Path to the file. </td></tr>
+    <tr><td class="paramname">res</td><td>The <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> to update.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section user"><dt>Complexity: O(L * P) where L is lines and P is points.</dt><dd></dd></dl>
+
 </div>
 </div>
 <a id="ad911c02d00dc8be6735365fbfa4a9ea7" name="ad911c02d00dc8be6735365fbfa4a9ea7"></a>
@@ -347,6 +384,17 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Splits a string by a given character separator. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">s</td><td>The string to split. </td></tr>
+    <tr><td class="paramname">sep</td><td>The separator character. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A vector of split string tokens.</dd></dl>
+<dl class="section user"><dt>Complexity: O(L) where L is the string length.</dt><dd></dd></dl>
+
 </div>
 </div>
 <a id="aebd433216ca028dbd948065fb97b63db" name="aebd433216ca028dbd948065fb97b63db"></a>
@@ -372,6 +420,17 @@ Private Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Strips inline comments starting with '//'. </p>
+<p>Removes comments starting with '#' from a line.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">line</td><td>The original line string. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The line without comments.</dd></dl>
+<dl class="section user"><dt>Complexity: O(L) where L is the line length.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -399,6 +458,17 @@ Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Converts a string to an integer, throwing on failure. </p>
+<p>Safely converts a string to an integer.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">s</td><td>The string to convert. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The integer value, or 0 if conversion fails.</dd></dl>
+<dl class="section user"><dt>Complexity: O(L) where L is the string length.</dt><dd></dd></dl>
+
 </div>
 </div>
 <a id="a5d37f942a92b182eeeb7d67b9c70b8b4" name="a5d37f942a92b182eeeb7d67b9c70b8b4"></a>
@@ -424,6 +494,17 @@ Private Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Removes leading and trailing whitespace. </p>
+<p>Trims leading/trailing whitespace and optional quotes.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">s</td><td>The string to trim. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The trimmed string.</dd></dl>
+<dl class="section user"><dt>Complexity: O(L) where L is the string length.</dt><dd></dd></dl>
 
 </div>
 </div>

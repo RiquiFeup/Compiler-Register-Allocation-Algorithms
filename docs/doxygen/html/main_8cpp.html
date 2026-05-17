@@ -91,11 +91,6 @@ $(function() {
 <code>#include &quot;<a class="el" href="WebSplitting_8h_source.html">../include/WebSplitting.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="WebSpilling_8h_source.html">../include/WebSpilling.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Free_8h_source.html">../include/Free.h</a>&quot;</code><br />
-</div><div class="textblock"><div class="dynheader">
-Include dependency graph for main.cpp:</div>
-<div class="dyncontent">
-<div class="center"><img src="main_8cpp__incl.png" border="0" usemap="#asrc_2main_8cpp" alt=""/></div>
-</div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -131,13 +126,16 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Program entry point. </p>
-<p>Two execution modes are supported:</p>
-<p><b>Interactive mode</b> (no arguments):</p>
-<p>Launches the full interactive command-line menu.</p>
-<p><b>Batch mode</b> (<code>-b</code> flag, <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T1.1</a>):</p>
-<p>Parses both input files, runs the algorithm specified in the config file, and writes the result to <code><a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">allocation.txt</a></code>.</p>
-<p>All error output is directed to stderr so it can be separated from normal output when running through scripts.</p>
-<p>Usage: myProg -b <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">ranges.txt</a> registers.txt [<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">allocation.txt</a>] </p>
+<p>Supports interactive mode (no arguments) and batch mode (-b flag). In batch mode, errors are directed to stderr for script compatibility.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">argc</td><td>Argument count. </td></tr>
+    <tr><td class="paramname">argv</td><td>Argument vector. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, 1 on error.</dd></dl>
+<dl class="section user"><dt>Complexity: O(1) for startup, delegates to specific algorithms.</dt><dd></dd></dl>
 
 </div>
 </div>

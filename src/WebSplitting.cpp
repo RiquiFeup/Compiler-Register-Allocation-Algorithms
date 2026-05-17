@@ -7,6 +7,17 @@
 
 using namespace std;
 
+/**
+ * @brief Collects all valid cut points for a web.
+ * 
+ * Returns all lines except the last, as a cut after the last line
+ * produces an empty right-hand sub-web.
+ * 
+ * @param w The web to analyse.
+ * @return Sorted vector of candidate cut lines.
+ * 
+ * @complexity O(L) where L is the number of lines in the web.
+ */
 std::vector<int> WebSplitting::findSplitBoundaries(const Web &w)
 {
     std::vector<int> boundaries;
@@ -20,6 +31,18 @@ std::vector<int> WebSplitting::findSplitBoundaries(const Web &w)
     return boundaries;
 }
 
+/**
+ * @brief Checks whether a cut falls in a gap (no consecutive lines).
+ * 
+ * A gap cut is preferred heuristically as it introduces no live-range
+ * overlap at the boundary.
+ * 
+ * @param w       The web being cut.
+ * @param cutLine The candidate cut line.
+ * @return True if the successor line is non-consecutive.
+ * 
+ * @complexity O(log L) where L is the number of lines in the web.
+ */
 bool WebSplitting::isGapCut(const Web& w, int cutLine) {
     auto it = w.lineSet.find(cutLine);
     if (it == w.lineSet.end()) return false;
@@ -30,11 +53,26 @@ bool WebSplitting::isGapCut(const Web& w, int cutLine) {
     return (*nextIt - *it) > 1; // True se houver um salto > 1
 }
 
+/**
+ * @brief Simulates the interference reduction of splitting w at cutLine.
+ * 
+ * Counts neighbours that overlap only the left half, only the right half,
+ * or both. Score = leftOnly + rightOnly - 2*both (higher is better).
+ * 
+ * @param w           The web to split.
+ * @param cutLine     The candidate cut line.
+ * @param ig          The interference graph.
+ * @param currentWebs The current web set.
+ * @return The split score (higher = more interference removed).
+ * 
+ * @complexity O(degree * L log L) where L is max lines per web.
+ */
 int WebSplitting::simulateSplitScore(const Web &w,
                                      int cutLine,
                                      const InterferenceGraph &ig,
                                      const std::vector<Web> &currentWebs)
 {
+    
     // Partition this web's lines at the cut point
     std::set<int> leftLines, rightLines; 
     for (int line : w.lineSet)
@@ -80,6 +118,19 @@ int WebSplitting::simulateSplitScore(const Web &w,
     return leftOnly + rightOnly - 2 * both;
 }
 
+/**
+ * @brief Applies a split to the web at webIdx, cutting at cutLine.
+ * 
+ * Replaces the original web with two sub-webs (_A and _B), records the
+ * split event, and reassigns sequential IDs to the whole web vector.
+ * 
+ * @param currentWebs  The current web set (modified in place).
+ * @param webIdx       Index of the web to split.
+ * @param cutLine      The line at which to cut.
+ * @param splitsRecord Accumulator for split events.
+ * 
+ * @complexity O(P + W) where P is points in the web and W is total webs.
+ */
 void WebSplitting::executeSplit(std::vector<Web> &currentWebs, int webIdx, int cutLine, std::vector<SplitEvent> &splitsRecord)
 {
     Web orig = currentWebs[webIdx];
@@ -116,18 +167,13 @@ void WebSplitting::executeSplit(std::vector<Web> &currentWebs, int webIdx, int c
 }
 
 /**
- * @brief Run greedy coloring with splitting on currentWebs.
+ * @brief Runs greedy coloring with web splitting.
  * 
- * Algorithm flow:
- * 1. Incrementally attempts splits from s = 0 up to maxSplits.
- * 2. In each iteration, attempts graph coloring using ColorGraph::colorGraph.
- * 3. If feasible, returns immediately.
- * 4. If not feasible and s == maxSplits, aborts and returns infeasible.
- * 5. Otherwise, finds the best web to split based on score (removed interferences),
- *    gap properties, degree, and tiebreakers.
- * 6. Executes the split, updating the webs list, increments s, and retries coloring.
+ * Incrementally attempts to split congested webs up to maxSplits. If coloring fails,
+ * heuristically finds the optimal split boundary (maximizing removed interferences,
+ * preferring empty gaps) and breaks the web in two.
  * 
- * @complexity O(S * W * E), where S is maxSplits, W is number of webs, and E is edges.
+ * @complexity O(S * W * E), where S is maxSplits, W is webs, and E is edges.
  */
 AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWebs, int numRegisters, int maxSplits)
 {
@@ -136,8 +182,7 @@ AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWeb
 
     for (int s = 0; s <= maxSplits; ++s)
     {
-
-        // Attempt coloring 
+        // Attempt coloring with the current state
         InterferenceGraph ig(currentWebs);
         AllocationResult result = ColorGraph::colorGraph(currentWebs, ig, numRegisters);
         result.splits = splitsRecord; // keep accumulated splits
@@ -163,6 +208,7 @@ AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWeb
         bool bestIsGap = false;
         int bestDegree = -1;
 
+        // Evaluate all possible splits to find the best candidate
         for (const Web &w : currentWebs)
         {
             int wDegree = ig.getDegree(w.id);

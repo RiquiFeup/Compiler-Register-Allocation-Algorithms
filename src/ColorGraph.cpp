@@ -10,11 +10,9 @@ using namespace std;
 
 
 /**
- * Counts neighbours of @p webId that are still active (i.e. not yet pushed
- * onto the coloring stack or spilled in Phase 1).
- *
- * We iterate the neighbour list from the interference graph (O(degree)) and
- * count only those whose active flag is set.
+ * @brief Counts neighbours of @p webId that are still active.
+ * 
+ * @complexity O(degree)
  */
 int ColorGraph::effectiveDegree(int webId,
                                  const InterferenceGraph& ig,
@@ -29,11 +27,11 @@ int ColorGraph::effectiveDegree(int webId,
 }
 
 /**
- * Selects the active node with the highest effective degree.
- * Ties are broken by lowest web id (deterministic behaviour across runs).
+ * @brief Selects the active node with the highest effective degree for spilling.
  *
- * Called only when no node has effective degree < N, so we must spill
- * something to make progress.
+ * Ties are broken by lowest web id to maintain determinism.
+ * 
+ * @complexity O(W * degree_max)
  */
 int ColorGraph::pickHighestDegreeNode(const vector<bool>&  active,
                                     const vector<Web>&   webs,
@@ -56,47 +54,12 @@ int ColorGraph::pickHighestDegreeNode(const vector<bool>&  active,
 
 
 /**
- * Two-phase greedy graph-coloring register allocator (spec §3.2, Fig. 9).
+ * @brief Two-phase greedy graph-coloring register allocator (T2.1).
  *
- * ── Phase 1: Simplification ──────────────────────────────────────────────────
- *
- * We maintain a boolean "active" mask instead of physically removing vertices
- * from the graph (spec §3.2 implementation note).  Each iteration:
- *
- *   a. Scan all active nodes.  If any has effective_degree < N, push it onto
- *      a stack and mark it inactive.  Restart the scan (a single pass may
- *      miss cascading opportunities once a node is removed).
- *
- *   b. If no node with degree < N was found but active nodes remain, we are
- *      stuck: every remaining node has degree ≥ N.  We spill the
- *      highest-degree active node (heuristic — see pickHighestDegreeNode), mark
- *      it inactive and set its reg = -2 (memory).  The loop restarts; the
- *      spill reduces the effective degrees of its neighbours so eventually a
- *      node will have degree < N.
- *
- *   The loop terminates because each iteration makes exactly one node
- *   inactive (either pushed or spilled).  After W iterations the graph
- *   is empty.
- *
- * ── Phase 2: Coloring ────────────────────────────────────────────────────────
- *
- *   Pop nodes from the stack in reverse push order.
- *   For each popped node, collect the colours already assigned to its
- *   neighbours in the *original* full graph (not the reduced one).
- *   Assign the smallest non-negative colour index not in that set.
- *
- *   Invariant: when the node was pushed its effective degree was < N,
- *   so at most N-1 distinct neighbour colours can block it.  A free slot
- *   in [0, N-1] is always available.
- *
- * ── Result assembly ──────────────────────────────────────────────────────────
- *
- *   After Phase 2, iterate the (modified) webs vector:
- *   - reg >= 0  → assigned register
- *   - reg == -2 → spilled (memory)
- *   Count distinct non-negative register values for registersUsed.
- *   feasible = true  -> coloring succeeded for all non-pre-spilled webs
- *   feasible = false -> coloring required spills beyond the available budget
+ * Implements simplification (Phase 1) using virtual deletion via an `active` mask,
+ * and coloring (Phase 2) by popping nodes from a stack. Spills are determined heuristically.
+ * 
+ * @complexity O(W^2 * N), where W is the number of webs and N is the number of registers.
  */
 AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
                                          const InterferenceGraph& ig,
@@ -121,6 +84,7 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
     int remaining = 0;
     for (int i = 0; i < W; ++i) if (active[i]) ++remaining;
 
+    // Simplification
     while (remaining > 0) {
 
         // Try to find nodes with effective degree < N
@@ -137,6 +101,7 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
         }
 
         if (!pushedAny && remaining > 0) {
+            // Force a spill heuristically
             int victim = pickHighestDegreeNode(active, webs, ig);
             if (victim == -1) break; 
             reg[victim]    = -2; // spill marker
@@ -145,6 +110,7 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
         }
     }
 
+    // Coloring
     while (!colorStack.empty()) {
         int id = colorStack.top();
         colorStack.pop();
@@ -156,6 +122,7 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
             }
         }
 
+        // Assign the lowest available color
         int chosen = -1;
         for (int c = 0; c < N; ++c) {
             if (usedColors.find(c) == usedColors.end()) {
@@ -170,6 +137,7 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
         reg[id] = chosen;
     }
 
+    // Assemble final result
     AllocationResult result;
     result.feasible = true;
 

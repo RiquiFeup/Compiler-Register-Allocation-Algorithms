@@ -138,7 +138,6 @@ void Menu::waitEnter() const
     getline(cin, dummy);
 }
 
-// ─── File loading (T1.2) ──────────────────────────────────────────────────
 
 void Menu::handleLoadFiles()
 {
@@ -172,7 +171,6 @@ void Menu::handleLoadFiles()
     waitEnter();
 }
 
-// ─── Show data (T1.2) ─────────────────────────────────────────────────────
 
 void Menu::handleShowData() const
 {
@@ -226,15 +224,11 @@ void Menu::handleShowData() const
 }
 
 
-// ─── T2.1: Basic allocation ───────────────────────────────────────────────
 
 /**
- * @brief [T2.1] Greedy graph-colouring register allocation.
- *
- * Builds the interference graph, runs ColorGraph::colorGraph, prints the
- * result to the terminal, and writes the output file.
- *
- * @complexity O(W² · N) — dominated by ColorGraph::colorGraph.
+ * @brief [T2.1] Basic register allocation menu handler.
+ * 
+ * @complexity O(W^2 * N)
  */
 void Menu::handleBasicAllocation() const
 {
@@ -264,20 +258,10 @@ void Menu::handleBasicAllocation() const
     waitEnter();
 }
 
-// ─── T2.2: Spilling allocation ────────────────────────────────────────────
-
 /**
- * @brief [T2.2] Greedy colouring with web spilling (up to K webs).
- *
- * When basic colouring fails with the given register count, this variant
- * selects up to K webs to spill (assign to memory), removes them from the
- * interference graph, and retries colouring.
- *
- * Spilling heuristic:
- *   1st priority – web with highest degree (most interference edges).
- *   Tie-break    – web with fewest program points (cheapest memory cost).
- *
- * @complexity O(K * W^2).
+ * @brief [T2.2] Spilling allocation menu handler.
+ * 
+ * @complexity O(S * W^2 * N) where S is maxSpills.
  */
 void Menu::handleSpillingAllocation() const
 {
@@ -306,17 +290,11 @@ void Menu::handleSpillingAllocation() const
     waitEnter();
 }
 
-// ─── T2.3: Splitting allocation ──────────────────────────────────────────
 
 /**
- * @brief [T2.3] Greedy colouring with web splitting (up to K webs).
- *
- * When basic colouring fails with the given register count, this variant
- * selects up to K webs to split (divide into multiple parts), rebuilds the
- * interference graph, and retries colouring.
- *
- * When basic coloring fails, this variant splits up to K webs at chosen
- * program points, reduces interference graph connectivity, and retries.
+ * @brief [T2.3] Splitting allocation menu handler.
+ * 
+ * @complexity O(S * W * E) where S is maxSplits.
  */
 void Menu::handleSplittingAllocation() const
 {
@@ -357,8 +335,11 @@ void Menu::handleSplittingAllocation() const
     waitEnter();
 }
 
-// ─── T2.4: Free Allocation ───────────────────────────────────────────────
-
+/**
+ * @brief [T2.4] Free allocation menu handler.
+ * 
+ * @complexity O(W^2 * (V^2 + E)) where W is webs.
+ */
 void Menu::handleFreeAllocation() const
 {
     if (!dataLoaded)
@@ -383,13 +364,8 @@ void Menu::handleFreeAllocation() const
 }
 
 /**
- * @brief Pretty-prints an AllocationResult to stdout for the interactive menu.
- *
- * Mirrors the file format (spec Figures 11 & 12) with extra labels and
- * spacing for human readability.  Shows each web's variable name alongside
- * the assigned register (or "M" for spilled webs).
- *
- * @param result  The allocation to display.
+ * @brief Pretty-prints an AllocationResult to stdout.
+ * 
  * @complexity O(W * P)
  */
 void Menu::printAllocationResult(const AllocationResult &result) const
@@ -421,7 +397,8 @@ void Menu::printAllocationResult(const AllocationResult &result) const
 
 /**
  * @brief Serialises an AllocationResult to a plain-text file.
- * @complexity O(W * P).
+ * 
+ * @complexity O(W * P)
  */
 void Menu::writeOutput(const AllocationResult &result,
                        const string &filename)

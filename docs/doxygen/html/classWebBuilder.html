@@ -121,7 +121,9 @@ Static Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>A vector of constructed <a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> objects with sequentially assigned IDs (0-based). Webs are ordered by id, enabling O(1) access via webs[id]. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A vector of constructed <a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> objects with sequentially assigned IDs (0-based). Webs are ordered by id, enabling O(1) access via webs[id].</dd></dl>
+<p>Groups ranges by variable, iteratively merges intersecting ones, processes overlapping markers, and assigns sequential IDs.</p>
+<dl class="section user"><dt>Complexity: O(V * W^2 * L log L) where V is variables, W is webs per variable, L is lines.</dt><dd></dd></dl>
 
 </div>
 </div>

@@ -71,7 +71,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#pub-static-methods">Static Public Member Functions</a>  </div>
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pri-static-methods">Static Private Member Functions</a>  </div>
   <div class="headertitle"><div class="title">WebSpilling Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -84,8 +85,14 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a7120e4a0e4f01a31d910e05e2a5203fc" id="r_a7120e4a0e4f01a31d910e05e2a5203fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="structAllocationResult.html">AllocationResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWebSpilling.html#a7120e4a0e4f01a31d910e05e2a5203fc">allocateWithSpilling</a> (std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; <a class="el" href="classEdge.html">currentWebs</a>, <a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">numRegisters</a>, <a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">maxSpills</a>)</td></tr>
-<tr class="memdesc:a7120e4a0e4f01a31d910e05e2a5203fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes greedy coloring with web spilling (up to maxSpills).  <br /></td></tr>
+<tr class="memdesc:a7120e4a0e4f01a31d910e05e2a5203fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes greedy coloring with web spilling.  <br /></td></tr>
 <tr class="separator:a7120e4a0e4f01a31d910e05e2a5203fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:a4fc9d5c199e02d9119b23bf70d2de859" id="r_a4fc9d5c199e02d9119b23bf70d2de859"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="classEdge.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classWebSpilling.html#a4fc9d5c199e02d9119b23bf70d2de859">findBestSpillCandidate</a> (<a class="el" href="classEdge.html">const</a> std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; &amp;<a class="el" href="classEdge.html">currentWebs</a>, <a class="el" href="classEdge.html">const</a> <a class="el" href="classInterferenceGraph.html">InterferenceGraph</a> &amp;<a class="el" href="classEdge.html">ig</a>, <a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">numRegisters</a>)</td></tr>
+<tr class="memdesc:a4fc9d5c199e02d9119b23bf70d2de859"><td class="mdescLeft">&#160;</td><td class="mdescRight">Selects the best web index to spill from currentWebs.  <br /></td></tr>
+<tr class="separator:a4fc9d5c199e02d9119b23bf70d2de859"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Register allocation algorithm with <a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> Spilling (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.2</a>). </p>
@@ -130,25 +137,77 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Executes greedy coloring with web spilling (up to maxSpills). </p>
+<p>Executes greedy coloring with web spilling. </p>
+<p>Executes greedy coloring with web spilling (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.2</a>).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">currentWebs</td><td>Vector of webs built by <a class="el" href="classWebBuilder.html#a257f440ce6a0c0fc22888c470fc2fa75" title="Converts parsed LiveRanges into Webs by merging those that intersect.">WebBuilder::buildWebs()</a>. Passed by value so caller's original webs are not modified. </td></tr>
-    <tr><td class="paramname">numRegisters</td><td>Number of physical registers available (K). </td></tr>
-    <tr><td class="paramname">maxSpills</td><td>Maximum number of spills allowed (s). </td></tr>
+    <tr><td class="paramname">currentWebs</td><td>Vector of webs. </td></tr>
+    <tr><td class="paramname">numRegisters</td><td>Number of physical registers available. </td></tr>
+    <tr><td class="paramname">maxSpills</td><td>Maximum number of spills allowed. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The final allocation outcome.</dd></dl>
-<dl class="section user"><dt>Complexity:\n O(S * W^2 * N), where S is maxSpills, W is number of webs, and N is registers.</dt><dd></dd></dl>
-<p>Algorithm flow:</p><ol type="1">
-<li>Incrementally attempts spills from s = 0 up to maxSpills.</li>
-<li>In each iteration, attempts graph coloring using <a class="el" href="classColorGraph.html#a6bad1d549ebfb9c9b7b99fc91996b6e7" title="Run greedy coloring on webs with numRegisters colours.">ColorGraph::colorGraph</a>.</li>
-<li>Checks if the number of spilled webs equals s. If so, allocation is feasible.</li>
-<li>If not feasible and s == maxSpills, aborts and returns infeasible.</li>
-<li>Otherwise, selects the best candidate to spill based on degree and cost, marks it as spilled, increments s, and retries coloring.</li>
-</ol>
-<dl class="section user"><dt>Complexity:\n O(S * W^2 * N), where S is maxSpills, W is number of webs, and N is registers.</dt><dd></dd></dl>
+<dl class="section user"><dt>Complexity: O(S * W^2 * N), where S is maxSpills, W is webs, and N is registers.</dt><dd></dd></dl>
+<p>Incrementally attempts to spill webs up to maxSpills. If coloring fails, heuristically selects the active web with the lowest cost-to-degree ratio and virtually deletes it from the graph.</p>
+<dl class="section user"><dt>Complexity: O(S * W^2 * N), where S is maxSpills, W is webs, and N is registers.</dt><dd></dd></dl>
+
+</div>
+</div>
+<a id="a4fc9d5c199e02d9119b23bf70d2de859" name="a4fc9d5c199e02d9119b23bf70d2de859"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fc9d5c199e02d9119b23bf70d2de859">&#9670;&#160;</a></span>findBestSpillCandidate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classEdge.html">int</a> WebSpilling::findBestSpillCandidate </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classEdge.html">const</a> std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>currentWebs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classEdge.html">const</a> <a class="el" href="classInterferenceGraph.html">InterferenceGraph</a> &amp;&#160;</td>
+          <td class="paramname"><em>ig</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classEdge.html">int</a>&#160;</td>
+          <td class="paramname"><em>numRegisters</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Selects the best web index to spill from currentWebs. </p>
+<p>Selects the best web to spill.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">currentWebs</td><td>Current web set. </td></tr>
+    <tr><td class="paramname">ig</td><td>The interference graph. </td></tr>
+    <tr><td class="paramname">numRegisters</td><td>Number of available registers. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Index into currentWebs of the best spill candidate, or -1 if none found.</dd></dl>
+<dl class="section user"><dt>Complexity: O(W * degree_max)</dt><dd></dd></dl>
+<p>Picks the active web with the lowest cost-to-degree ratio. Ties broken by highest degree, then lowest web id.</p>
+<dl class="section user"><dt>Complexity: O(W * degree_max)</dt><dd></dd></dl>
 
 </div>
 </div>

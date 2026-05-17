@@ -4,7 +4,7 @@
 #include "DataTypes.h"
 
 /**
- * @brief Custom Register Allocation Algorithm (T2.4)
+ * @brief Custom Register Allocation Algorith
  *
  * Implements a hybrid strategy that iterates up to the number of webs.
  * It strictly attempts to use Splitting first, falling back to Spilling 

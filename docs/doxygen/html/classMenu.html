@@ -79,20 +79,15 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Drives the interactive command-line interface and dispatches all user actions.  
+<p>Interactive command-line interface and dispatcher.  
  <a href="classMenu.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Menu_8h_source.html">Menu.h</a>&gt;</code></p>
-<div class="dynheader">
-Collaboration diagram for Menu:</div>
-<div class="dyncontent">
-<div class="center"><img src="classMenu__coll__graph.png" border="0" usemap="#aMenu_coll__map" alt="Collaboration graph"/></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ad466dd83355124a6ed958430450bfe94" id="r_ad466dd83355124a6ed958430450bfe94"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMenu.html#ad466dd83355124a6ed958430450bfe94">Menu</a> ()</td></tr>
-<tr class="memdesc:ad466dd83355124a6ed958430450bfe94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialises the <a class="el" href="classMenu.html" title="Drives the interactive command-line interface and dispatches all user actions.">Menu</a> to its clean state (no data loaded).  <br /></td></tr>
+<tr class="memdesc:ad466dd83355124a6ed958430450bfe94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialises the <a class="el" href="classMenu.html" title="Interactive command-line interface and dispatcher.">Menu</a> to its clean state (no data loaded).  <br /></td></tr>
 <tr class="separator:ad466dd83355124a6ed958430450bfe94"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a35656cd130e24d69383a5c9d0a73a38c" id="r_a35656cd130e24d69383a5c9d0a73a38c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMenu.html#a35656cd130e24d69383a5c9d0a73a38c">run</a> ()</td></tr>
 <tr class="memdesc:a35656cd130e24d69383a5c9d0a73a38c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the interactive event loop (blocks until the user exits).  <br /></td></tr>
@@ -125,7 +120,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memdesc:a3205db2cf23e1239f3635e8ce8f0a90f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pretty-prints an allocation result to stdout for the interactive menu.  <br /></td></tr>
 <tr class="separator:a3205db2cf23e1239f3635e8ce8f0a90f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a38384ee2e0645468e1bfa11b46306ab9" id="r_a38384ee2e0645468e1bfa11b46306ab9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMenu.html#a38384ee2e0645468e1bfa11b46306ab9">handleLoadFiles</a> ()</td></tr>
-<tr class="memdesc:a38384ee2e0645468e1bfa11b46306ab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T1.2</a>] Asks for both file paths, runs the <a class="el" href="classParser.html" title="Parses the two input files (ranges + config) into a ParseResult.">Parser</a>, and stores the result. Sets dataLoaded = true on success.  <br /></td></tr>
+<tr class="memdesc:a38384ee2e0645468e1bfa11b46306ab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T1.2</a>] Asks for both file paths, runs the <a class="el" href="classParser.html" title="Parses input files (ranges and config) into a ParseResult.">Parser</a>, and stores the result. Sets dataLoaded = true on success.  <br /></td></tr>
 <tr class="separator:a38384ee2e0645468e1bfa11b46306ab9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1a3defbef70351e5a67b27f6be65f60f" id="r_a1a3defbef70351e5a67b27f6be65f60f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classMenu.html#a1a3defbef70351e5a67b27f6be65f60f">handleShowData</a> () <a class="el" href="classEdge.html">const</a></td></tr>
 <tr class="memdesc:a1a3defbef70351e5a67b27f6be65f60f"><td class="mdescLeft">&#160;</td><td class="mdescRight">[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T1.2</a>] Dumps the currently loaded live ranges, webs (once built), and config to the terminal.  <br /></td></tr>
@@ -162,8 +157,8 @@ Private Attributes</h2></td></tr>
 <tr class="separator:a83b37c79d8edc910a9547e776f470611"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Drives the interactive command-line interface and dispatches all user actions. </p>
-<p>The menu keeps a single <a class="el" href="structParseResult.html" title="Aggregates everything produced by the Parser.">ParseResult</a> in memory (loaded by handleLoadFiles) and passes it to each algorithm handler. Batch mode is handled entirely in <a class="el" href="main_8cpp.html">main.cpp</a>, which calls the algorithm functions directly and uses the static <a class="el" href="classMenu.html#a482f4d02610fc989aa019b611d3c3f4d" title="Serialises an AllocationResult to a plain-text file.">Menu::writeOutput()</a> to write the result file. </p>
+<div class="textblock"><p>Interactive command-line interface and dispatcher. </p>
+<p>Maintains parsing state and dispatches user actions. Batch mode is handled directly in <a class="el" href="main_8cpp.html">main.cpp</a>, utilizing the static writeOutput. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad466dd83355124a6ed958430450bfe94" name="ad466dd83355124a6ed958430450bfe94"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad466dd83355124a6ed958430450bfe94">&#9670;&#160;</a></span>Menu()</h2>
@@ -180,7 +175,7 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initialises the <a class="el" href="classMenu.html" title="Drives the interactive command-line interface and dispatches all user actions.">Menu</a> to its clean state (no data loaded). </p>
+<p>Initialises the <a class="el" href="classMenu.html" title="Interactive command-line interface and dispatcher.">Menu</a> to its clean state (no data loaded). </p>
 
 </div>
 </div>
@@ -209,9 +204,8 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.1</a>] Greedy graph-coloring register allocation (basic). </p>
-<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.1</a>] Greedy graph-colouring register allocation.</p>
-<p>Builds the interference graph, runs <a class="el" href="classColorGraph.html#a6bad1d549ebfb9c9b7b99fc91996b6e7" title="Run greedy coloring on webs with numRegisters colours.">ColorGraph::colorGraph</a>, prints the result to the terminal, and writes the output file.</p>
-<dl class="section user"><dt>Complexity:\n O(W² · N) — dominated by ColorGraph::colorGraph.</dt><dd></dd></dl>
+<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.1</a>] Basic register allocation menu handler.</p>
+<dl class="section user"><dt>Complexity: O(W^2 * N)</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -239,6 +233,8 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.4</a>] Custom / free register allocation algorithm. </p>
+<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.4</a>] <a class="el" href="classFree.html" title="Custom Register Allocation Algorith.">Free</a> allocation menu handler.</p>
+<dl class="section user"><dt>Complexity: O(W^2 * (V^2 + E)) where W is webs.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -265,7 +261,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T1.2</a>] Asks for both file paths, runs the <a class="el" href="classParser.html" title="Parses the two input files (ranges + config) into a ParseResult.">Parser</a>, and stores the result. Sets dataLoaded = true on success. </p>
+<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T1.2</a>] Asks for both file paths, runs the <a class="el" href="classParser.html" title="Parses input files (ranges and config) into a ParseResult.">Parser</a>, and stores the result. Sets dataLoaded = true on success. </p>
 
 </div>
 </div>
@@ -320,10 +316,8 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.2</a>] Register allocation with web spilling (up to K webs). </p>
-<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.2</a>] Greedy colouring with web spilling (up to K webs).</p>
-<p>When basic colouring fails with the given register count, this variant selects up to K webs to spill (assign to memory), removes them from the interference graph, and retries colouring.</p>
-<p>Spilling heuristic: 1st priority – web with highest degree (most interference edges). Tie-break – web with fewest program points (cheapest memory cost).</p>
-<dl class="section user"><dt>Complexity:\n O(K * W^2).</dt><dd></dd></dl>
+<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.2</a>] Spilling allocation menu handler.</p>
+<dl class="section user"><dt>Complexity: O(S * W^2 * N) where S is maxSpills.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -351,9 +345,8 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.3</a>] Greedy coloring with web splitting (up to K webs). </p>
-<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.3</a>] Greedy colouring with web splitting (up to K webs).</p>
-<p>When basic colouring fails with the given register count, this variant selects up to K webs to split (divide into multiple parts), rebuilds the interference graph, and retries colouring.</p>
-<p>When basic coloring fails, this variant splits up to K webs at chosen program points, reduces interference graph connectivity, and retries. </p>
+<p>[<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.3</a>] Splitting allocation menu handler.</p>
+<dl class="section user"><dt>Complexity: O(S * W * E) where S is maxSplits.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -382,21 +375,14 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Pretty-prints an allocation result to stdout for the interactive menu. </p>
-<p>Pretty-prints an <a class="el" href="structAllocationResult.html" title="Outcome of one complete register-allocation run.">AllocationResult</a> to stdout for the interactive menu.</p>
+<p>Pretty-prints an <a class="el" href="structAllocationResult.html" title="Outcome of one complete register-allocation run.">AllocationResult</a> to stdout.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">result</td><td>Allocation to display.</td></tr>
   </table>
   </dd>
 </dl>
-<p>Mirrors the file format (spec Figures 11 &amp; 12) with extra labels and spacing for human readability. Shows each web's variable name alongside the assigned register (or "M" for spilled webs).</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">result</td><td>The allocation to display. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section user"><dt>Complexity:\n O(W * P)</dt><dd></dd></dl>
+<dl class="section user"><dt>Complexity: O(W * P)</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -598,7 +584,7 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Serialises an <a class="el" href="structAllocationResult.html" title="Outcome of one complete register-allocation run.">AllocationResult</a> to a plain-text file. </p>
-<p>Follows the output format from Figures 11 and 12 of the project spec. Declared static because it is a pure file-writing utility that does not depend on any <a class="el" href="classMenu.html" title="Drives the interactive command-line interface and dispatches all user actions.">Menu</a> instance state.</p>
+<p>Follows the output format from Figures 11 and 12 of the project spec. Declared static because it is a pure file-writing utility that does not depend on any <a class="el" href="classMenu.html" title="Interactive command-line interface and dispatcher.">Menu</a> instance state.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">result</td><td>Allocation to serialise. </td></tr>
@@ -606,7 +592,7 @@ Private Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section user"><dt>Complexity:\n O(W * P).</dt><dd></dd></dl>
+<dl class="section user"><dt>Complexity: O(W * P)</dt><dd></dd></dl>
 
 </div>
 </div>
