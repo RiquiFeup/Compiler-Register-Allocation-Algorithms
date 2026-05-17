@@ -90,16 +90,15 @@ $(document).ready(function() { init_codefold(0); });
 <div class="foldopen" id="foldopen00013" data-start="{" data-end="};">
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="classFree.html">   13</a></span><span class="keyword">class </span><a class="code hl_class" href="classFree.html">Free</a> {</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">static</span> <a class="code hl_struct" href="structAllocationResult.html">AllocationResult</a> <a class="code hl_function" href="classFree.html#afceafd59f39eab9985bffd4f889694f0">runFree</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structParseResult.html">ParseResult</a>&amp; data);</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>};</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">static</span> <a class="code hl_struct" href="structAllocationResult.html">AllocationResult</a> <a class="code hl_function" href="classFree.html#a601a8469c001631cf57930a3f8e51289">runFree</a>(std::vector&lt;Web&gt; webs, <span class="keywordtype">int</span> numRegisters);</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>};</div>
 </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#endif </span><span class="comment">// FREE_H</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#endif </span><span class="comment">// FREE_H</span></div>
 <div class="ttc" id="aDataTypes_8h_html"><div class="ttname"><a href="DataTypes_8h.html">DataTypes.h</a></div></div>
-<div class="ttc" id="aclassFree_html"><div class="ttname"><a href="classFree.html">Free</a></div><div class="ttdoc">Custom Register Allocation Algorithm (T2.4)</div><div class="ttdef"><b>Definition</b> Free.h:13</div></div>
-<div class="ttc" id="aclassFree_html_afceafd59f39eab9985bffd4f889694f0"><div class="ttname"><a href="classFree.html#afceafd59f39eab9985bffd4f889694f0">Free::runFree</a></div><div class="ttdeci">static AllocationResult runFree(const ParseResult &amp;data)</div><div class="ttdoc">Executes the custom Free algorithm on the parsed data.</div><div class="ttdef"><b>Definition</b> Free.cpp:16</div></div>
+<div class="ttc" id="aclassFree_html"><div class="ttname"><a href="classFree.html">Free</a></div><div class="ttdoc">Custom Register Allocation Algorith.</div><div class="ttdef"><b>Definition</b> Free.h:13</div></div>
+<div class="ttc" id="aclassFree_html_a601a8469c001631cf57930a3f8e51289"><div class="ttname"><a href="classFree.html#a601a8469c001631cf57930a3f8e51289">Free::runFree</a></div><div class="ttdeci">static AllocationResult runFree(std::vector&lt; Web &gt; webs, int numRegisters)</div><div class="ttdoc">Executes the custom Free algorithm on already built webs.</div><div class="ttdef"><b>Definition</b> Free.cpp:17</div></div>
 <div class="ttc" id="astructAllocationResult_html"><div class="ttname"><a href="structAllocationResult.html">AllocationResult</a></div><div class="ttdoc">Outcome of one complete register-allocation run.</div><div class="ttdef"><b>Definition</b> DataTypes.h:161</div></div>
-<div class="ttc" id="astructParseResult_html"><div class="ttname"><a href="structParseResult.html">ParseResult</a></div><div class="ttdoc">Aggregates everything produced by the Parser.</div><div class="ttdef"><b>Definition</b> DataTypes.h:141</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

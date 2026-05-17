@@ -6,13 +6,10 @@
 #include "ColorGraph.h"
 
 /**
- * @brief Drives the interactive command-line interface and dispatches all
- *        user actions.
+ * @brief Interactive command-line interface and dispatcher.
  *
- * The menu keeps a single ParseResult in memory (loaded by handleLoadFiles)
- * and passes it to each algorithm handler.  Batch mode is handled entirely
- * in main.cpp, which calls the algorithm functions directly and uses the
- * static Menu::writeOutput() to write the result file.
+ * Maintains parsing state and dispatches user actions. Batch mode
+ * is handled directly in main.cpp, utilizing the static writeOutput.
  */
 class Menu
 {

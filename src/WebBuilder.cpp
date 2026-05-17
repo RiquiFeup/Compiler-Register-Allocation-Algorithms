@@ -6,7 +6,15 @@
 
 using namespace std;
 
-// Helper to check if two webs intersect
+/**
+ * @brief Checks if two webs intersect.
+ * 
+ * @param w1 The first web.
+ * @param w2 The second web.
+ * @return True if they share at least one line, false otherwise.
+ * 
+ * @complexity O(L1 * log L2) where L1, L2 are the number of lines.
+ */
 static bool websIntersect(const Web& w1, const Web& w2) {
     // Check if there is any common line number
     for (int line : w1.lineSet) {
@@ -17,7 +25,14 @@ static bool websIntersect(const Web& w1, const Web& w2) {
     return false;
 }
 
-// Helper to merge w2 into w1
+/**
+ * @brief Merges the points and line sets of w2 into w1.
+ * 
+ * @param w1 The web to merge into.
+ * @param w2 The web to be merged.
+ * 
+ * @complexity O(P log P) where P is the total points.
+ */
 static void mergeWebs(Web& w1, const Web& w2) {
     // Merge lineSet
     w1.lineSet.insert(w2.lineSet.begin(), w2.lineSet.end());
@@ -26,8 +41,16 @@ static void mergeWebs(Web& w1, const Web& w2) {
     w1.points.insert(w2.points.begin(), w2.points.end());
 }
 
+/**
+ * @brief Converts parsed LiveRanges into Webs by merging those that intersect.
+ * 
+ * Groups ranges by variable, iteratively merges intersecting ones, 
+ * processes overlapping markers, and assigns sequential IDs.
+ * 
+ * @complexity O(V * W^2 * L log L) where V is variables, W is webs per variable, L is lines.
+ */
 vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
-    // 1. Group LiveRanges by variable
+    // Group LiveRanges by variable
     map<string, vector<Web>> varsToWebs;
 
     for (const auto& lr : liveRanges) {
@@ -42,7 +65,7 @@ vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
         varsToWebs[lr.variable].push_back(newWeb);
     }
 
-    // 2. Iteratively merge intersecting webs for each variable
+    // Iteratively merge intersecting webs for each variable
     vector<Web> finalWebs;
 
     for (auto& pair : varsToWebs) {
@@ -72,7 +95,7 @@ vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
         }
     }
 
-    // 3. Post-processing: keep only one ProgramPoint per line when markers overlap.
+    // keep only one ProgramPoint per line when markers overlap.
     for (auto& w : finalWebs) {
         vector<ProgramPoint> toRemove;
         vector<ProgramPoint> toAdd;
@@ -105,7 +128,7 @@ vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
         // lineSet remains unchanged
     }
 
-    // 4. Assign sequential IDs (0-based) — enables O(1) access via webs[id]
+    // 4. Assign sequential IDs (0-based) - enables O(1) access via webs[id]
     int nextId = 0;
     for (auto& w : finalWebs) {
         w.id = nextId++;

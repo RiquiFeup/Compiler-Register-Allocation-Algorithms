@@ -77,7 +77,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Greedy graph-coloring register allocator (§3.2 / <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.1</a>).  
+<p>Greedy graph-coloring register allocator.  
  <a href="classColorGraph.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="ColorGraph_8h_source.html">ColorGraph.h</a>&gt;</code></p>
@@ -85,25 +85,22 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a6bad1d549ebfb9c9b7b99fc91996b6e7" id="r_a6bad1d549ebfb9c9b7b99fc91996b6e7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="structAllocationResult.html">AllocationResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classColorGraph.html#a6bad1d549ebfb9c9b7b99fc91996b6e7">colorGraph</a> (std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; webs, <a class="el" href="classEdge.html">const</a> <a class="el" href="classInterferenceGraph.html">InterferenceGraph</a> &amp;<a class="el" href="classEdge.html">ig</a>, <a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">numRegisters</a>)</td></tr>
-<tr class="memdesc:a6bad1d549ebfb9c9b7b99fc91996b6e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run greedy coloring on <code>webs</code> with <code>numRegisters</code> colours.  <br /></td></tr>
+<tr class="memdesc:a6bad1d549ebfb9c9b7b99fc91996b6e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run greedy coloring on webs with available registers.  <br /></td></tr>
 <tr class="separator:a6bad1d549ebfb9c9b7b99fc91996b6e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
 <tr class="memitem:a5f2efa3f70d2c31f770da29baf85d1fe" id="r_a5f2efa3f70d2c31f770da29baf85d1fe"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="classEdge.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classColorGraph.html#a5f2efa3f70d2c31f770da29baf85d1fe">effectiveDegree</a> (<a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">webId</a>, <a class="el" href="classEdge.html">const</a> <a class="el" href="classInterferenceGraph.html">InterferenceGraph</a> &amp;<a class="el" href="classEdge.html">ig</a>, <a class="el" href="classEdge.html">const</a> std::vector&lt; <a class="el" href="classEdge.html">bool</a> &gt; &amp;<a class="el" href="classEdge.html">active</a>)</td></tr>
-<tr class="memdesc:a5f2efa3f70d2c31f770da29baf85d1fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the effective degree of <code>webId</code> among the active subset of nodes (those not yet pushed/spilled).  <br /></td></tr>
+<tr class="memdesc:a5f2efa3f70d2c31f770da29baf85d1fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the effective degree of a web among the active subset of nodes.  <br /></td></tr>
 <tr class="separator:a5f2efa3f70d2c31f770da29baf85d1fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a32fee87435db07d0930dc2a0ce8d2e1d" id="r_a32fee87435db07d0930dc2a0ce8d2e1d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="classEdge.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classColorGraph.html#a32fee87435db07d0930dc2a0ce8d2e1d">pickHighestDegreeNode</a> (<a class="el" href="classEdge.html">const</a> std::vector&lt; <a class="el" href="classEdge.html">bool</a> &gt; &amp;<a class="el" href="classEdge.html">active</a>, <a class="el" href="classEdge.html">const</a> std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; &amp;webs, <a class="el" href="classEdge.html">const</a> <a class="el" href="classInterferenceGraph.html">InterferenceGraph</a> &amp;<a class="el" href="classEdge.html">ig</a>)</td></tr>
-<tr class="memdesc:a32fee87435db07d0930dc2a0ce8d2e1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Selects the best web to spill when all active nodes have effective degree ≥ N.  <br /></td></tr>
+<tr class="memdesc:a32fee87435db07d0930dc2a0ce8d2e1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Selects the best web to spill heuristically.  <br /></td></tr>
 <tr class="separator:a32fee87435db07d0930dc2a0ce8d2e1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Greedy graph-coloring register allocator (§3.2 / <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.1</a>). </p>
-<p>Implements the two-phase algorithm from Figure 9 of the project spec:</p>
-<p>Phase 1 – Simplification Repeatedly push nodes whose effective degree is &lt; N onto a stack. If no such node exists but active nodes remain, spill the highest-degree node (marks the result as infeasible).</p>
-<p>Phase 2 – Coloring Pop nodes from the stack and assign the lowest color (register index) not already used by any of their (re-activated) neighbours. Because a node was pushed only when its degree was &lt; N, a free colour always exists — no re-spilling occurs in this phase.</p>
-<p>The class is stateless: all logic lives in the single static method <code>colorGraph</code>, making it trivial for <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.2</a> (web spilling) to call it on a pre-filtered web list.</p>
-<dl class="section note"><dt>Note</dt><dd>Time complexity: O(W² · N) where W = number of webs and N = number of registers. Acceptable for realistic compiler inputs. </dd></dl>
+<div class="textblock"><p>Greedy graph-coloring register allocator. </p>
+<p>Implements the two-phase algorithm: simplification (Phase 1) and coloring (Phase 2).</p>
+<dl class="section user"><dt>Complexity: O(W^2 * N), where W is the number of webs and N is the number of registers.</dt><dd></dd></dl>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a6bad1d549ebfb9c9b7b99fc91996b6e7" name="a6bad1d549ebfb9c9b7b99fc91996b6e7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6bad1d549ebfb9c9b7b99fc91996b6e7">&#9670;&#160;</a></span>colorGraph()</h2>
@@ -145,36 +142,20 @@ Static Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Run greedy coloring on <code>webs</code> with <code>numRegisters</code> colours. </p>
+<p>Run greedy coloring on webs with available registers. </p>
+<p>Two-phase greedy graph-coloring register allocator (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.1</a>).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">webs</td><td>Webs built by <a class="el" href="classWebBuilder.html#a257f440ce6a0c0fc22888c470fc2fa75" title="Converts parsed LiveRanges into Webs by merging those that intersect.">WebBuilder::buildWebs()</a>. Passed <b>by value</b> — the caller's vector is not modified; register assignments live only inside the returned <a class="el" href="structAllocationResult.html" title="Outcome of one complete register-allocation run.">AllocationResult</a>. </td></tr>
-    <tr><td class="paramname">ig</td><td>Interference graph built from the same webs. Only topology (adjacency) is read. </td></tr>
-    <tr><td class="paramname">numRegisters</td><td>K — number of physical registers available (colours to use: r0 … r_{K-1}). </td></tr>
+    <tr><td class="paramname">webs</td><td>Vector of webs built by <a class="el" href="classWebBuilder.html#a257f440ce6a0c0fc22888c470fc2fa75" title="Converts parsed LiveRanges into Webs by merging those that intersect.">WebBuilder::buildWebs()</a>. </td></tr>
+    <tr><td class="paramname">ig</td><td>Interference graph built from the same webs. </td></tr>
+    <tr><td class="paramname">numRegisters</td><td>Number of physical registers available (K). </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structAllocationResult.html" title="Outcome of one complete register-allocation run.">AllocationResult</a> where:<ul>
-<li>Each web's <code>reg</code> field is set to a register index (≥ 0) or <code>-2</code> if the web was spilled to memory.</li>
-<li><code>registersUsed</code> holds the number of distinct colours assigned.</li>
-<li><code>feasible</code> is <code>false</code> if any web had to be spilled.</li>
-</ul>
-</dd></dl>
-<dl class="section user"><dt>Complexity:\n O(W² · N)</dt><dd></dd></dl>
-<p>Two-phase greedy graph-coloring register allocator (spec §3.2, Fig. 9).</p>
-<p>── Phase 1: Simplification ──────────────────────────────────────────────────</p>
-<p>We maintain a boolean "active" mask instead of physically removing vertices from the graph (spec §3.2 implementation note). Each iteration:</p>
-<p>a. Scan all active nodes. If any has effective_degree &lt; N, push it onto a stack and mark it inactive. Restart the scan (a single pass may miss cascading opportunities once a node is removed).</p>
-<p>b. If no node with degree &lt; N was found but active nodes remain, we are stuck: every remaining node has degree ≥ N. We spill the highest-degree active node (heuristic — see pickHighestDegreeNode), mark it inactive and set its reg = -2 (memory). The loop restarts; the spill reduces the effective degrees of its neighbours so eventually a node will have degree &lt; N.</p>
-<p>The loop terminates because each iteration makes exactly one node inactive (either pushed or spilled). After W iterations the graph is empty.</p>
-<p>── Phase 2: Coloring ────────────────────────────────────────────────────────</p>
-<p>Pop nodes from the stack in reverse push order. For each popped node, collect the colours already assigned to its neighbours in the <em>original</em> full graph (not the reduced one). Assign the smallest non-negative colour index not in that set.</p>
-<p>Invariant: when the node was pushed its effective degree was &lt; N, so at most N-1 distinct neighbour colours can block it. A free slot in [0, N-1] is always available.</p>
-<p>── Result assembly ──────────────────────────────────────────────────────────</p>
-<p>After Phase 2, iterate the (modified) webs vector:</p><ul>
-<li>reg &gt;= 0 → assigned register</li>
-<li>reg == -2 → spilled (memory) Count distinct non-negative register values for registersUsed. feasible = true -&gt; coloring succeeded for all non-pre-spilled webs feasible = false -&gt; coloring required spills beyond the available budget </li>
-</ul>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="structAllocationResult.html" title="Outcome of one complete register-allocation run.">AllocationResult</a> containing assigned registers and feasibility.</dd></dl>
+<dl class="section user"><dt>Complexity: O(W^2 * N)</dt><dd></dd></dl>
+<p>Implements simplification (Phase 1) using virtual deletion via an <code>active</code> mask, and coloring (Phase 2) by popping nodes from a stack. Spills are determined heuristically.</p>
+<dl class="section user"><dt>Complexity: O(W^2 * N), where W is the number of webs and N is the number of registers.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -218,19 +199,19 @@ Static Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the effective degree of <code>webId</code> among the active subset of nodes (those not yet pushed/spilled). </p>
+<p>Returns the effective degree of a web among the active subset of nodes. </p>
+<p>Counts neighbours of <code>webId</code> that are still active.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">webId</td><td>Id of the web whose degree is requested. </td></tr>
-    <tr><td class="paramname">ig</td><td>Interference graph (full topology). </td></tr>
-    <tr><td class="paramname">active</td><td>Boolean mask — active[i] is true iff web i is still "in" the graph for simplification purposes. </td></tr>
+    <tr><td class="paramname">ig</td><td>Interference graph </td></tr>
+    <tr><td class="paramname">active</td><td>Boolean mask for active webs. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Number of active neighbours of <code>webId</code>.</dd></dl>
-<dl class="section user"><dt>Complexity:\n O(degree(webId))</dt><dd></dd></dl>
-<p>Counts neighbours of <code>webId</code> that are still active (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">i.e</a>. not yet pushed onto the coloring stack or spilled in Phase 1).</p>
-<p>We iterate the neighbour list from the interference graph (O(degree)) and count only those whose active flag is set. </p>
+<dl class="section return"><dt>Returns</dt><dd>Number of active neighbours.</dd></dl>
+<dl class="section user"><dt>Complexity: O(degree)</dt><dd></dd></dl>
+<dl class="section user"><dt>Complexity: O(degree)</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -274,20 +255,20 @@ Static Private Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Selects the best web to spill when all active nodes have effective degree ≥ N. </p>
-<p>Heuristic: choose the active node with the <b>highest effective degree</b> (ties broken by ascending web id for determinism). Removing the most-connected node is most likely to unblock the remaining nodes so coloring can continue.</p>
+<p>Selects the best web to spill heuristically. </p>
+<p>Selects the active node with the highest effective degree for spilling.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">active</td><td>Boolean mask of active nodes. </td></tr>
-    <tr><td class="paramname">webs</td><td>Full web list (ids == indices). </td></tr>
+    <tr><td class="paramname">webs</td><td>Full web list. </td></tr>
     <tr><td class="paramname">ig</td><td>Interference graph. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> id of the chosen spill candidate, or -1 if none active.</dd></dl>
-<dl class="section user"><dt>Complexity:\n O(W · degree_max)</dt><dd></dd></dl>
-<p>Selects the active node with the highest effective degree. Ties are broken by lowest web id (deterministic behaviour across runs).</p>
-<p>Called only when no node has effective degree &lt; N, so we must spill something to make progress. </p>
+<dl class="section user"><dt>Complexity: O(W * degree_max)</dt><dd></dd></dl>
+<p>Ties are broken by lowest web id to maintain determinism.</p>
+<dl class="section user"><dt>Complexity: O(W * degree_max)</dt><dd></dd></dl>
 
 </div>
 </div>

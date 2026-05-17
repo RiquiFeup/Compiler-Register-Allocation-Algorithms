@@ -78,29 +78,24 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p><a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> interference graph for register allocation (§2.5).  
+<p><a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> interference graph for register allocation.  
  <a href="classInterferenceGraph.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="InterferenceGraph_8h_source.html">InterferenceGraph.h</a>&gt;</code></p>
-<div class="dynheader">
-Collaboration diagram for InterferenceGraph:</div>
-<div class="dyncontent">
-<div class="center"><img src="classInterferenceGraph__coll__graph.png" border="0" usemap="#aInterferenceGraph_coll__map" alt="Collaboration graph"/></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a4052e9b7d9a7f7a1e2e1311e577c07b6" id="r_a4052e9b7d9a7f7a1e2e1311e577c07b6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#a4052e9b7d9a7f7a1e2e1311e577c07b6">InterferenceGraph</a> (<a class="el" href="classEdge.html">const</a> std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; &amp;webs)</td></tr>
-<tr class="memdesc:a4052e9b7d9a7f7a1e2e1311e577c07b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds the interference graph from a vector of webs.  <br /></td></tr>
+<tr class="memdesc:a4052e9b7d9a7f7a1e2e1311e577c07b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds the interference graph.  <br /></td></tr>
 <tr class="separator:a4052e9b7d9a7f7a1e2e1311e577c07b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab2f24eb760a02c827c5e3da10c82aa4b" id="r_ab2f24eb760a02c827c5e3da10c82aa4b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">const</a> <a class="el" href="classGraph.html">Graph</a>&lt; <a class="el" href="classEdge.html">int</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#ab2f24eb760a02c827c5e3da10c82aa4b">getGraph</a> () <a class="el" href="classEdge.html">const</a></td></tr>
 <tr class="memdesc:ab2f24eb760a02c827c5e3da10c82aa4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exposes the underlying graph for algorithm traversal.  <br /></td></tr>
 <tr class="separator:ab2f24eb760a02c827c5e3da10c82aa4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75352321bd62c1f70415dde6719771ec" id="r_a75352321bd62c1f70415dde6719771ec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">int</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#a75352321bd62c1f70415dde6719771ec">getDegree</a> (<a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">webId</a>) <a class="el" href="classEdge.html">const</a></td></tr>
-<tr class="memdesc:a75352321bd62c1f70415dde6719771ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of neighbours of vertex <code>webId</code>.  <br /></td></tr>
+<tr class="memdesc:a75352321bd62c1f70415dde6719771ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of neighbours of vertex.  <br /></td></tr>
 <tr class="separator:a75352321bd62c1f70415dde6719771ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a56e1e4ed9fcf0769a19d9b83886e1051" id="r_a56e1e4ed9fcf0769a19d9b83886e1051"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="classEdge.html">int</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#a56e1e4ed9fcf0769a19d9b83886e1051">getNeighbours</a> (<a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">webId</a>) <a class="el" href="classEdge.html">const</a></td></tr>
-<tr class="memdesc:a56e1e4ed9fcf0769a19d9b83886e1051"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the ids of all webs that interfere with <code>webId</code>.  <br /></td></tr>
+<tr class="memdesc:a56e1e4ed9fcf0769a19d9b83886e1051"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the ids of all webs that interfere with webId.  <br /></td></tr>
 <tr class="separator:a56e1e4ed9fcf0769a19d9b83886e1051"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8ed2be8330ae75504ef60eacae1bd41e" id="r_a8ed2be8330ae75504ef60eacae1bd41e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#a8ed2be8330ae75504ef60eacae1bd41e">print</a> () <a class="el" href="classEdge.html">const</a></td></tr>
 <tr class="memdesc:a8ed2be8330ae75504ef60eacae1bd41e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints all vertices and edges (by id) to stdout.  <br /></td></tr>
@@ -109,19 +104,17 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ac294a58e31074b769d415fbb8b7912b9" id="r_ac294a58e31074b769d415fbb8b7912b9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="classEdge.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#ac294a58e31074b769d415fbb8b7912b9">interferes</a> (<a class="el" href="classEdge.html">const</a> <a class="el" href="structWeb.html">Web</a> &amp;<a class="el" href="classEdge.html">a</a>, <a class="el" href="classEdge.html">const</a> <a class="el" href="structWeb.html">Web</a> &amp;<a class="el" href="classEdge.html">b</a>)</td></tr>
-<tr class="memdesc:ac294a58e31074b769d415fbb8b7912b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true iff webs <code>a</code> and <code>b</code> interfere.  <br /></td></tr>
+<tr class="memdesc:ac294a58e31074b769d415fbb8b7912b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if webs interfere.  <br /></td></tr>
 <tr class="separator:ac294a58e31074b769d415fbb8b7912b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a3139855102aaf8a20b69d1d62810f04a" id="r_a3139855102aaf8a20b69d1d62810f04a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classGraph.html">Graph</a>&lt; <a class="el" href="classEdge.html">int</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInterferenceGraph.html#a3139855102aaf8a20b69d1d62810f04a">graph_</a></td></tr>
-<tr class="memdesc:a3139855102aaf8a20b69d1d62810f04a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sole data member — topology only.  <br /></td></tr>
 <tr class="separator:a3139855102aaf8a20b69d1d62810f04a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p><a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> interference graph for register allocation (§2.5). </p>
-<p>Each vertex holds a web id (int). An undirected edge between two vertices means the corresponding webs interfere, <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">i.e</a>. they are simultaneously live at some program point and therefore cannot share a physical register.</p>
-<p>Design: topology only — no copy of <a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> objects is stored here. The caller (Allocator / <a class="el" href="classMenu.html" title="Drives the interactive command-line interface and dispatches all user actions.">Menu</a>) retains the authoritative vector&lt;Web&gt;. </p>
+<div class="textblock"><p><a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> interference graph for register allocation. </p>
+<p>Nodes represent web IDs, and edges represent interfering webs. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a4052e9b7d9a7f7a1e2e1311e577c07b6" name="a4052e9b7d9a7f7a1e2e1311e577c07b6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4052e9b7d9a7f7a1e2e1311e577c07b6">&#9670;&#160;</a></span>InterferenceGraph()</h2>
@@ -147,19 +140,17 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Builds the interference graph from a vector of webs. </p>
-<p>Adds one vertex per web (keyed by web.id) then checks every pair in O(W²·P log P) — acceptable since W (number of webs) is small for real programs.</p>
+<p>Builds the interference graph. </p>
+<p>Builds the interference graph in two passes.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">webs</td><td>Webs produced by <a class="el" href="classWebBuilder.html#a257f440ce6a0c0fc22888c470fc2fa75" title="Converts parsed LiveRanges into Webs by merging those that intersect.">WebBuilder::buildWebs()</a>. IDs must be 0-based and contiguous.</td></tr>
+    <tr><td class="paramname">webs</td><td>Vector of webs with 0-based contiguous IDs.</td></tr>
   </table>
   </dd>
 </dl>
-<p>Builds the interference graph in two passes:</p><ol type="1">
-<li>Add one vertex per web (keyed by id).</li>
-<li>Check every ordered pair (i &lt; j) for interference and add a bidirectional edge if they interfere.</li>
-</ol>
-<p>We iterate the vector with two indices so we visit each pair exactly once. The edge weight is set to <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">1.0</a> (required by <a class="el" href="classGraph.html#aeb94a42983b1612ddbeade1a2a0132ea">Graph&lt;T&gt;::addBidirectionalEdge</a> but semantically irrelevant for interference graphs). </p>
+<dl class="section user"><dt>Complexity: O(W^2 * P log P) where W is webs and P is points per web.</dt><dd></dd></dl>
+<p>Iterates through all webs to add vertices, and checks every pair for interference to add bidirectional edges.</p>
+<dl class="section user"><dt>Complexity: O(W^2 * P log P), where W is webs and P is points per web.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -180,8 +171,17 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Returns the number of neighbours of vertex <code>webId</code>. </p>
-<dl class="section return"><dt>Returns</dt><dd>-1 if the vertex does not exist. </dd></dl>
+<p>Returns the number of neighbours of vertex. </p>
+<p>Returns the number of neighbours of a vertex.</p>
+<dl class="section return"><dt>Returns</dt><dd>-1 if the vertex does not exist.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">webId</td><td>The ID of the web vertex. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The degree of the vertex, or -1 if it does not exist.</dd></dl>
+<dl class="section user"><dt>Complexity: O(1) assuming fast vertex lookup.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -228,8 +228,17 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Returns the ids of all webs that interfere with <code>webId</code>. </p>
-<dl class="section return"><dt>Returns</dt><dd>Empty vector if the vertex does not exist. </dd></dl>
+<p>Returns the ids of all webs that interfere with webId. </p>
+<p>Returns the IDs of all interfering webs.</p>
+<dl class="section return"><dt>Returns</dt><dd>Empty vector if the vertex does not exist.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">webId</td><td>The ID of the web vertex. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A vector of neighbor IDs.</dd></dl>
+<dl class="section user"><dt>Complexity: O(degree) where degree is the number of neighbours.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -267,19 +276,12 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns true iff webs <code>a</code> and <code>b</code> interfere. </p>
-<p>Two webs interfere if there is at least one program point where both are simultaneously live. The spec subtlety (§2.5) is respected: a def (+) of one web at the same line as the last-use (-) of the other does NOT constitute interference because the dying value is consumed before the new one is born.</p>
-<dl class="section user"><dt>Complexity:\n O(P log P) where P = max points per web.</dt><dd></dd></dl>
-<p>Algorithm (§2.5):</p><ol type="1">
-<li>Compute the set of lines shared by both webs using set_intersection on their lineSet members (already set&lt;int&gt;, so intersection is O(P)).</li>
-<li>For each shared line L:<ul>
-<li>If one web's ONLY presence at L is a definition (+) and the other's ONLY presence is a last-use (-), skip — the dying value is consumed before the new one is born (non-interfering).</li>
-<li>Otherwise, both webs are simultaneously live at L → interfere.</li>
-</ul>
-</li>
-<li>If no shared line triggers interference, return false.</li>
-</ol>
-<p>Note: <a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">set&lt;ProgramPoint&gt;::count</a>({L, marker}) is correct here because set uses <a class="el" href="structProgramPoint.html#ab347e40cb466175c185c09661de21131">ProgramPoint::operator&lt;</a> which orders by (line, marker), so count finds elements via the same equivalence relation. No ambiguity. </p>
+<p>Returns true if webs interfere. </p>
+<p>Checks if two webs interfere.</p>
+<p>Handles non-interfering overlapping definitions and last uses.</p>
+<dl class="section user"><dt>Complexity: O(P log P) where P is max points per web.</dt><dd></dd></dl>
+<p>Computes shared lines and evaluates the presence of overlapping definitions and last-uses to determine simultaneous liveness.</p>
+<dl class="section user"><dt>Complexity: O(P log P), where P is max points per web.</dt><dd></dd></dl>
 
 </div>
 </div>
@@ -299,9 +301,8 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Prints all vertices and edges (by id) to stdout. </p>
-<p>Output format: Vertices: 0 1 2 ... Edges: (0,1) (0,2) ...</p>
-<p>No <a class="el" href="structWeb.html" title="A web is the union of all live ranges of a variable whose program-point sets share at least one eleme...">Web</a> data is needed — ids are sufficient for debugging.</p>
-<p>Prints vertices and edges by id only. Edges are printed once per pair (u &lt; v) to avoid duplicate output from the bidirectional representation. </p>
+<p>Prints the graph's vertices and edges.</p>
+<p>Avoids duplicate edge output from the internal bidirectional representation. </p>
 
 </div>
 </div>
@@ -325,8 +326,6 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Sole data member — topology only. </p>
 
 </div>
 </div>

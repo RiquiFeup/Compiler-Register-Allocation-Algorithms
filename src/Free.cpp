@@ -6,10 +6,13 @@
 using namespace std;
 
 /**
- * @brief Runs the Free allocation algorithm using a brute-force parameter search.
+ * @brief Runs the Free allocation algorithm (T2.4).
  * 
- * To respect the "try split before memory" heuristic, it first sweeps maxSplits
- * from 0 to W. If unsuccessful, it sweeps maxSpills from 0 to W.
+ * To respect the "try split before memory" heuristic, it executes
+ * WebSplitting with maximum bounds. If unsuccessful, it falls back
+ * to WebSpilling.
+ * 
+ * @complexity O(W^2 * (V^2 + E)), bounded by the underlying heuristics.
  */
 AllocationResult Free::runFree(vector<Web> webs, int numRegisters)
 {

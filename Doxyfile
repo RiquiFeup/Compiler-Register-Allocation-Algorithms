@@ -13,4 +13,5 @@ MACRO_EXPANSION        = YES
 WARN_IF_UNDOCUMENTED   = YES
 QUIET                  = YES
 HTML_EXTRA_STYLESHEET  = 
-ALIASES                = "complexity=\par Complexity:\n"
+ALIASES                = "complexity=\par Complexity: "
+HAVE_DOT = NO

@@ -4,13 +4,13 @@
 
 using namespace std;
 
-// ────────────────────────────────────────────────────────────────────────────
-// Public entry point
-// ────────────────────────────────────────────────────────────────────────────
 
 /**
- * @brief Parses both input files and returns an aggregated ParseResult.
- * @complexity O(L * P) – L lines in ranges file, P points per line.
+ * @brief Parses input files into a ParseResult.
+ * 
+ * Processes both the live ranges and the configuration file.
+ * 
+ * @complexity O(L * P) where L is lines and P is points per line.
  */
 ParseResult Parser::parse(const string& rangesFile,
                           const string& configFile) const {
@@ -22,6 +22,14 @@ ParseResult Parser::parse(const string& rangesFile,
     return res;
 }
 
+/**
+ * @brief Parses the live-ranges file.
+ * 
+ * @param filename Path to the file.
+ * @param res The ParseResult to update.
+ * 
+ * @complexity O(L * P) where L is lines and P is points.
+ */
 void Parser::parseRangesFile(const string& filename, ParseResult& res) const {
     ifstream file(filename);
     if (!file.is_open()) {
@@ -39,6 +47,14 @@ void Parser::parseRangesFile(const string& filename, ParseResult& res) const {
     }
 }
 
+/**
+ * @brief Parses the configuration file.
+ * 
+ * @param filename Path to the file.
+ * @param res The ParseResult to update.
+ * 
+ * @complexity O(L) where L is lines.
+ */
 void Parser::parseConfigFile(const string& filename, ParseResult& res) const {
     ifstream file(filename);
     if (!file.is_open()) {
@@ -56,19 +72,16 @@ void Parser::parseConfigFile(const string& filename, ParseResult& res) const {
     }
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Line-level parsers
-// ────────────────────────────────────────────────────────────────────────────
 
 /**
- * @brief Parses one live-range line of the form  "varName: p1+,p2,p3-"
- *
- * Each token after the colon becomes a ProgramPoint:
- *   - trailing '+' → definition (isDef())
- *   - trailing '-' → last use   (isLastUse())
- *   - no suffix    → intermediate point
- *
- * @complexity O(P) where P = number of comma-separated tokens.
+ * @brief Parses one live-range line.
+ * 
+ * Extracts variable name and program points.
+ * 
+ * @param line The raw line string.
+ * @param res The ParseResult to update.
+ * 
+ * @complexity O(P) where P is the number of tokens.
  */
 void Parser::parseRangeLine(const string& line, ParseResult& res) const {
     size_t colon = line.find(':');
@@ -121,13 +134,14 @@ void Parser::parseRangeLine(const string& line, ParseResult& res) const {
 }
 
 /**
- * @brief Parses one config line of the form  "key: value"
- *
- * Recognised keys:
- *   - "registers"  → integer ≥ 1
- *   - "algorithm"  → basic | spilling,K | splitting,K | free
- *
- * @complexity O(1).
+ * @brief Parses one config line.
+ * 
+ * Recognises keys for registers and algorithm selection.
+ * 
+ * @param line The raw line string.
+ * @param res The ParseResult to update.
+ * 
+ * @complexity O(1)
  */
 void Parser::parseConfigLine(const string& line, ParseResult& res) const {
     size_t colon = line.find(':');
@@ -169,15 +183,29 @@ void Parser::parseConfigLine(const string& line, ParseResult& res) const {
     }
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Utility helpers
-// ────────────────────────────────────────────────────────────────────────────
 
+
+/**
+ * @brief Removes comments starting with '#' from a line.
+ * 
+ * @param line The original line string.
+ * @return The line without comments.
+ * 
+ * @complexity O(L) where L is the line length.
+ */
 string Parser::stripComment(const string& line) const {
     size_t pos = line.find('#');
     return (pos == string::npos) ? line : line.substr(0, pos);
 }
 
+/**
+ * @brief Trims leading/trailing whitespace and optional quotes.
+ * 
+ * @param s The string to trim.
+ * @return The trimmed string.
+ * 
+ * @complexity O(L) where L is the string length.
+ */
 string Parser::trim(const string& s) const {
     size_t start = s.find_first_not_of(" \t\r\n");
     size_t end   = s.find_last_not_of (" \t\r\n");
@@ -189,6 +217,15 @@ string Parser::trim(const string& s) const {
     return result;
 }
 
+/**
+ * @brief Splits a string by a given character separator.
+ * 
+ * @param s The string to split.
+ * @param sep The separator character.
+ * @return A vector of split string tokens.
+ * 
+ * @complexity O(L) where L is the string length.
+ */
 vector<string> Parser::splitBy(const string& s, char sep) const {
     vector<string> parts;
     string current;
@@ -200,6 +237,14 @@ vector<string> Parser::splitBy(const string& s, char sep) const {
     return parts;
 }
 
+/**
+ * @brief Safely converts a string to an integer.
+ * 
+ * @param s The string to convert.
+ * @return The integer value, or 0 if conversion fails.
+ * 
+ * @complexity O(L) where L is the string length.
+ */
 int Parser::toInt(const string& s) const {
     try {
         return stoi(s);

@@ -9,6 +9,6 @@ var searchData=
   ['algorithmtostring_6',['algorithmToString',['../DataTypes_8h.html#ab30018947d0d974ceff89e0ebc44a1c0',1,'DataTypes.h']]],
   ['algorithmtype_7',['AlgorithmType',['../DataTypes_8h.html#a9243adfb7445f1adcf51b73329e774c9',1,'DataTypes.h']]],
   ['allocatewithspilling_8',['allocateWithSpilling',['../classWebSpilling.html#a7120e4a0e4f01a31d910e05e2a5203fc',1,'WebSpilling']]],
-  ['allocatewithsplitting_9',['allocateWithSplitting',['../classWebSplitting.html#a38384979d9ac785cd184ecb9e0bdeb2d',1,'WebSplitting']]],
+  ['allocatewithsplitting_9',['allocateWithSplitting',['../classWebSplitting.html#ae786472dda6cb467aedc0a96f307efee',1,'WebSplitting']]],
   ['allocationresult_10',['AllocationResult',['../structAllocationResult.html',1,'']]]
 ];

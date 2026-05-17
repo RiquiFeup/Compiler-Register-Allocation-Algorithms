@@ -5,5 +5,5 @@ var searchData=
   ['addvertex_2',['addVertex',['../classGraph.html#a00be284ea2be3b3d0f0d2e493b70245b',1,'Graph']]],
   ['algorithmtostring_3',['algorithmToString',['../DataTypes_8h.html#ab30018947d0d974ceff89e0ebc44a1c0',1,'DataTypes.h']]],
   ['allocatewithspilling_4',['allocateWithSpilling',['../classWebSpilling.html#a7120e4a0e4f01a31d910e05e2a5203fc',1,'WebSpilling']]],
-  ['allocatewithsplitting_5',['allocateWithSplitting',['../classWebSplitting.html#a38384979d9ac785cd184ecb9e0bdeb2d',1,'WebSplitting']]]
+  ['allocatewithsplitting_5',['allocateWithSplitting',['../classWebSplitting.html#ae786472dda6cb467aedc0a96f307efee',1,'WebSplitting']]]
 ];

@@ -40,7 +40,7 @@ struct ProgramPoint
  * A single variable may produce multiple LiveRange objects
  *
  * Example file line:  i: 9+,10,11,12-
- * → variable = "i",  points = [{9,'+'},{10,'\0'},{11,'\0'},{12,'-'}]
+ * variable = "i",  points = [{9,'+'},{10,'\0'},{11,'\0'},{12,'-'}]
  */
 struct LiveRange
 {
@@ -61,8 +61,8 @@ struct Web
 {
     int id = 0;
     std::string variable;
-    std::set<ProgramPoint> points; // para output ordenado com +/-
-    std::set<int> lineSet;         // para interferência em O(log N)
+    std::set<ProgramPoint> points; // output sorted with +/-
+    std::set<int> lineSet;         
     int reg = -1;
 
     bool isAssigned() const { return reg >= 0; }
@@ -98,10 +98,10 @@ struct Web
  */
 enum class AlgorithmType
 {
-    BASIC,     ///< T2.1 – greedy graph coloring, no spilling/splitting
-    SPILLING,  ///< T2.2 – greedy coloring + selective web spilling
-    SPLITTING, ///< T2.3 – greedy coloring + selective web splitting
-    FREE       ///< T2.4 – custom algorithm
+    BASIC,     ///< T2.1 - greedy graph coloring, no spilling/splitting
+    SPILLING,  ///< T2.2 - greedy coloring + selective web spilling
+    SPLITTING, ///< T2.3 - greedy coloring + selective web splitting
+    FREE       ///< T2.4 - custom algorithm
 };
 
 /**

@@ -17,21 +17,14 @@ using namespace std;
 /**
  * @brief Program entry point.
  *
- * Two execution modes are supported:
+ * Supports interactive mode (no arguments) and batch mode (-b flag).
+ * In batch mode, errors are directed to stderr for script compatibility.
  *
- * **Interactive mode** (no arguments):
- *
- * Launches the full interactive command-line menu.
- *
- * **Batch mode** (`-b` flag, T1.1):
- *
- * Parses both input files, runs the algorithm specified in the config file,
- * and writes the result to `allocation.txt`.
- *
- * All error output is directed to stderr so it can be separated from normal
- * output when running through scripts.
- *
- * Usage:  myProg -b ranges.txt registers.txt [allocation.txt]
+ * @param argc Argument count.
+ * @param argv Argument vector.
+ * @return 0 on success, 1 on error.
+ * 
+ * @complexity O(1) for startup, delegates to specific algorithms.
  */
 int main(int argc, char *argv[])
 {

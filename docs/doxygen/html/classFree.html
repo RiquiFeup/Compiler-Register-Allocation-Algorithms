@@ -76,23 +76,23 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Custom Register Allocation Algorithm (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.4</a>)  
+<p>Custom Register Allocation Algorith.  
  <a href="classFree.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Free_8h_source.html">Free.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:afceafd59f39eab9985bffd4f889694f0" id="r_afceafd59f39eab9985bffd4f889694f0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="structAllocationResult.html">AllocationResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFree.html#afceafd59f39eab9985bffd4f889694f0">runFree</a> (<a class="el" href="classEdge.html">const</a> <a class="el" href="structParseResult.html">ParseResult</a> &amp;data)</td></tr>
-<tr class="memdesc:afceafd59f39eab9985bffd4f889694f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the custom <a class="el" href="classFree.html" title="Custom Register Allocation Algorithm (T2.4)">Free</a> algorithm on the parsed data.  <br /></td></tr>
-<tr class="separator:afceafd59f39eab9985bffd4f889694f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a601a8469c001631cf57930a3f8e51289" id="r_a601a8469c001631cf57930a3f8e51289"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEdge.html">static</a> <a class="el" href="structAllocationResult.html">AllocationResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFree.html#a601a8469c001631cf57930a3f8e51289">runFree</a> (std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt; webs, <a class="el" href="classEdge.html">int</a> <a class="el" href="classEdge.html">numRegisters</a>)</td></tr>
+<tr class="memdesc:a601a8469c001631cf57930a3f8e51289"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the custom <a class="el" href="classFree.html" title="Custom Register Allocation Algorith.">Free</a> algorithm on already built webs.  <br /></td></tr>
+<tr class="separator:a601a8469c001631cf57930a3f8e51289"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Custom Register Allocation Algorithm (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.4</a>) </p>
+<div class="textblock"><p>Custom Register Allocation Algorith. </p>
 <p>Implements a hybrid strategy that iterates up to the number of webs. It strictly attempts to use Splitting first, falling back to Spilling only when necessary, minimizing overall memory overhead. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
-<a id="afceafd59f39eab9985bffd4f889694f0" name="afceafd59f39eab9985bffd4f889694f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afceafd59f39eab9985bffd4f889694f0">&#9670;&#160;</a></span>runFree()</h2>
+<a id="a601a8469c001631cf57930a3f8e51289" name="a601a8469c001631cf57930a3f8e51289"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a601a8469c001631cf57930a3f8e51289">&#9670;&#160;</a></span>runFree()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -103,9 +103,19 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname"><a class="el" href="structAllocationResult.html">AllocationResult</a> Free::runFree </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classEdge.html">const</a> <a class="el" href="structParseResult.html">ParseResult</a> &amp;&#160;</td>
-          <td class="paramname"><em>data</em></td><td>)</td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structWeb.html">Web</a> &gt;&#160;</td>
+          <td class="paramname"><em>webs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classEdge.html">int</a>&#160;</td>
+          <td class="paramname"><em>numRegisters</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
         </tr>
       </table>
   </td>
@@ -115,17 +125,19 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Executes the custom <a class="el" href="classFree.html" title="Custom Register Allocation Algorithm (T2.4)">Free</a> algorithm on the parsed data. </p>
-<p>Runs the <a class="el" href="classFree.html" title="Custom Register Allocation Algorithm (T2.4)">Free</a> allocation algorithm using a brute-force parameter search.</p>
+<p>Executes the custom <a class="el" href="classFree.html" title="Custom Register Allocation Algorith.">Free</a> algorithm on already built webs. </p>
+<p>Runs the <a class="el" href="classFree.html" title="Custom Register Allocation Algorith.">Free</a> allocation algorithm (<a class="el" href="classEdge.html#ab976213419283ed754f42f57b195a288">T2.4</a>).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">data</td><td>Parsed input containing live ranges and available registers. </td></tr>
+    <tr><td class="paramname">webs</td><td>Vector of webs built by <a class="el" href="classWebBuilder.html#a257f440ce6a0c0fc22888c470fc2fa75" title="Converts parsed LiveRanges into Webs by merging those that intersect.">WebBuilder::buildWebs()</a>. </td></tr>
+    <tr><td class="paramname">numRegisters</td><td>Number of physical registers available. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The result of the register allocation.</dd></dl>
-<dl class="section user"><dt>Complexity:\n O(W^2 * (V^2 + E)), where W is the number of max splits/spills, </dt><dd>V is the number of webs, and E is the number of edges.</dd></dl>
-<p>To respect the "try split before memory" heuristic, it first sweeps maxSplits from 0 to W. If unsuccessful, it sweeps maxSpills from 0 to W. </p>
+<dl class="section user"><dt>Complexity: O(W^2 * (V^2 + E)), where W is the number of max splits/spills, </dt><dd>V is the number of webs, and E is the number of edges.</dd></dl>
+<p>To respect the "try split before memory" heuristic, it executes <a class="el" href="classWebSplitting.html" title="Splitting algorithm.">WebSplitting</a> with maximum bounds. If unsuccessful, it falls back to <a class="el" href="classWebSpilling.html" title="Register allocation algorithm with Web Spilling (T2.2).">WebSpilling</a>.</p>
+<dl class="section user"><dt>Complexity: O(W^2 * (V^2 + E)), bounded by the underlying heuristics.</dt><dd></dd></dl>
 
 </div>
 </div>

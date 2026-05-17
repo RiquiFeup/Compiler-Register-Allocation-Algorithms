@@ -4,5 +4,5 @@ var searchData=
   ['removeoutgoingedges_1',['removeOutgoingEdges',['../classVertex.html#a414ce58fdf35ee5200a82912f3865506',1,'Vertex']]],
   ['removevertex_2',['removeVertex',['../classGraph.html#af9c903104ad69a7782979fa9caedf163',1,'Graph']]],
   ['run_3',['run',['../classMenu.html#a35656cd130e24d69383a5c9d0a73a38c',1,'Menu']]],
-  ['runfree_4',['runFree',['../classFree.html#afceafd59f39eab9985bffd4f889694f0',1,'Free']]]
+  ['runfree_4',['runFree',['../classFree.html#a601a8469c001631cf57930a3f8e51289',1,'Free']]]
 ];
