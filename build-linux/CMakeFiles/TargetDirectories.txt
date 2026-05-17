@@ -1,3 +1,0 @@
-/mnt/c/Users/User/Documents/da/Compiler-Register-Allocation-Algorithms/build-linux/CMakeFiles/main.dir
-/mnt/c/Users/User/Documents/da/Compiler-Register-Allocation-Algorithms/build-linux/CMakeFiles/edit_cache.dir
-/mnt/c/Users/User/Documents/da/Compiler-Register-Allocation-Algorithms/build-linux/CMakeFiles/rebuild_cache.dir
