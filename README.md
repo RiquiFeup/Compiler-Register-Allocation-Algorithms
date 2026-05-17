@@ -83,24 +83,3 @@ Exemplo com os ficheiros de teste incluídos:
 O resultado é escrito em `allocation.txt` (ou no ficheiro indicado como 4.º argumento).
 
 ---
-
-## Estrutura do projeto
-
-```
-├── include/
-│   ├── DataTypes.h          # Tipos base: ProgramPoint, LiveRange, Web, Config, …
-│   ├── Graph.h              # Grafo genérico (fornecido pelo professor)
-│   ├── WebBuilder.h         # Constrói webs a partir de live-ranges
-│   ├── InterferenceGraph.h  # Grafo de interferência (wrapper de Graph<int>)
-│   └── Menu.h               # Interface interativa
-├── src/
-│   ├── main.cpp             # Entry point (interativo + batch)
-│   ├── Menu.cpp             # Handlers do menu
-│   ├── Parser.cpp           # Parser dos ficheiros de entrada
-│   ├── WebBuilder.cpp       # Lógica de construção de webs
-│   └── InterferenceGraph.cpp# Construção e consulta do grafo de interferência
-├── tests/
-│   ├── ranges/              # Ficheiros de live-ranges de teste
-│   └── registers/           # Ficheiros de configuração de teste
-└── CMakeLists.txt
-```
