@@ -9,6 +9,7 @@
 #include "../include/ColorGraph.h"
 #include "../include/WebSplitting.h"
 #include "../include/WebSpilling.h"
+#include "../include/Free.h"
 #include <climits>
 #include <vector>
 
@@ -363,7 +364,7 @@ void Menu::handleSplittingAllocation() const
     waitEnter();
 }
 
-// ─── T2.4: stub ──────────────────────────────────────────────────────────
+// ─── T2.4: Free Allocation ───────────────────────────────────────────────
 
 void Menu::handleFreeAllocation() const
 {
@@ -374,7 +375,18 @@ void Menu::handleFreeAllocation() const
     }
     printHeader();
     cout << "  -- Free Allocation Algorithm (T2.4) --\n";
-    showNotImplemented();
+
+    AllocationResult result = Free::runFree(data);
+
+    printAllocationResult(result);
+    writeOutput(result, data.config.outputFile);
+
+    if (result.feasible)
+        showSuccess("Output written to: " + data.config.outputFile);
+    else
+        cout << "\n  [!] Allocation INFEASIBLE using Free algorithm.\n";
+
+    waitEnter();
 }
 
 /**

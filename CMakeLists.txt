@@ -26,6 +26,7 @@ set(SOURCES
     src/ColorGraph.cpp
     src/WebSplitting.cpp
     src/WebSpilling.cpp
+    src/Free.cpp
 )
 
 # Create the executable

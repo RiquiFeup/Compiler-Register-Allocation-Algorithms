@@ -1,11 +1,11 @@
 #ifndef FREE_H
 #define FREE_H
 
-#include "Allocator.h"
+#include "DataTypes.h"
 
-class Free : public Allocator {
+class Free {
 public:
-    AllocationResult runFree(const ParseResult& data) const;
+    static AllocationResult runFree(const ParseResult& data);
 };
 
 #endif // FREE_H

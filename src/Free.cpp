@@ -7,7 +7,7 @@
 
 using namespace std;
 
-AllocationResult Free::runFree(const ParseResult& data) const
+AllocationResult Free::runFree(const ParseResult& data)
 {
     vector<Web> webs = WebBuilder::buildWebs(data.liveRanges);
     int numRegisters = data.config.registers;

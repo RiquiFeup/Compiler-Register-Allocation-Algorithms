@@ -10,6 +10,7 @@
 #include "../include/ColorGraph.h"
 #include "../include/WebSplitting.h"
 #include "../include/WebSpilling.h"
+#include "../include/Free.h"
 
 using namespace std;
 
@@ -116,8 +117,18 @@ int main(int argc, char *argv[])
         }
         break;
         case AlgorithmType::FREE:
-            cerr << "[TODO] Free allocation (T2.4) not yet implemented.\n";
-            break;
+        {
+            cerr << "[INFO] Free allocation (T2.4)\n";
+            AllocationResult result = Free::runFree(data);
+            Menu::writeOutput(result, outputFile);
+            if (!result.feasible)
+                cerr << "Warning: Register allocation was not feasible with " 
+                     << data.config.registers << " register(s) using Free algorithm.\n";
+            else
+                cerr << "[INFO] Allocation successful. "
+                     << result.registersUsed << " register(s) used.\n";
+        }
+        break;
         }
 
         // Once algorithms are implemented, replace the block above with:
