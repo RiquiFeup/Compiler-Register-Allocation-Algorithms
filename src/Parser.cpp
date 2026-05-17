@@ -25,7 +25,7 @@ ParseResult Parser::parse(const string& rangesFile,
 void Parser::parseRangesFile(const string& filename, ParseResult& res) const {
     ifstream file(filename);
     if (!file.is_open()) {
-        cerr << "Erro: Nao foi possivel abrir '" << filename << "'!\n";
+        cerr << "Error: Could not open '" << filename << "'!\n";
         res.success = false;
         return;
     }
@@ -42,7 +42,7 @@ void Parser::parseRangesFile(const string& filename, ParseResult& res) const {
 void Parser::parseConfigFile(const string& filename, ParseResult& res) const {
     ifstream file(filename);
     if (!file.is_open()) {
-        cerr << "Erro: Nao foi possivel abrir '" << filename << "'!\n";
+        cerr << "Error: Could not open '" << filename << "'!\n";
         res.success = false;
         return;
     }
@@ -73,7 +73,7 @@ void Parser::parseConfigFile(const string& filename, ParseResult& res) const {
 void Parser::parseRangeLine(const string& line, ParseResult& res) const {
     size_t colon = line.find(':');
     if (colon == string::npos) {
-        cerr << "Linha sem ':' ignorada: " << line << "\n";
+        cerr << "Line without ':' ignored: " << line << "\n";
         return;
     }
 
@@ -81,7 +81,7 @@ void Parser::parseRangeLine(const string& line, ParseResult& res) const {
     lr.variable = trim(line.substr(0, colon));
 
     if (lr.variable.empty()) {
-        cerr << "Nome de variavel vazio. Linha ignorada.\n";
+        cerr << "Empty variable name. Line ignored.\n";
         return;
     }
 
@@ -104,8 +104,8 @@ void Parser::parseRangeLine(const string& line, ParseResult& res) const {
 
         pp.line = toInt(tok);
         if (pp.line <= 0) {
-            cerr << "Numero de linha invalido '" << tok << "' em '"
-                 << lr.variable << "'. Ignorado.\n";
+            cerr << "Invalid line number '" << tok << "' in '"
+                 << lr.variable << "'. Ignored.\n";
             continue;
         }
 
@@ -113,7 +113,7 @@ void Parser::parseRangeLine(const string& line, ParseResult& res) const {
     }
 
     if (lr.points.empty()) {
-        cerr << "Live range vazio para '" << lr.variable << "'. Ignorado.\n";
+        cerr << "Empty live range for '" << lr.variable << "'. Ignored.\n";
         return;
     }
 
@@ -132,7 +132,7 @@ void Parser::parseRangeLine(const string& line, ParseResult& res) const {
 void Parser::parseConfigLine(const string& line, ParseResult& res) const {
     size_t colon = line.find(':');
     if (colon == string::npos) {
-        cerr << "Linha de config sem ':' : " << line << "\n";
+        cerr << "Config line without ':' : " << line << "\n";
         return;
     }
 
@@ -142,7 +142,7 @@ void Parser::parseConfigLine(const string& line, ParseResult& res) const {
     if (key == "registers") {
         int n = toInt(value);
         if (n <= 0) {
-            cerr << "Erro: 'registers' deve ser > 0. Recebido: " << value << "\n";
+            cerr << "Error: 'registers' must be > 0. Received: " << value << "\n";
             res.success = false;
         } else {
             res.config.registers = n;
@@ -157,7 +157,7 @@ void Parser::parseConfigLine(const string& line, ParseResult& res) const {
         else if (modeName == "splitting")res.config.algorithm = AlgorithmType::SPLITTING;
         else if (modeName == "free")     res.config.algorithm = AlgorithmType::FREE;
         else {
-            cerr << "Algoritmo desconhecido: '" << modeName << "'. Usado 'basic'.\n";
+            cerr << "Unknown algorithm: '" << modeName << "'. Using 'basic'.\n";
             res.config.algorithm = AlgorithmType::BASIC;
         }
 
@@ -165,7 +165,7 @@ void Parser::parseConfigLine(const string& line, ParseResult& res) const {
             res.config.algorithmParam = toInt(trim(parts[1]));
     }
     else {
-        cerr << "Chave desconhecida ignorada: " << key << "\n";
+        cerr << "Unknown key ignored: " << key << "\n";
     }
 }
 
@@ -204,7 +204,7 @@ int Parser::toInt(const string& s) const {
     try {
         return stoi(s);
     } catch (...) {
-        cerr << "Erro: Falha ao converter '" << s << "' para numero. Assumido 0.\n";
+        cerr << "Error: Failed to convert '" << s << "' to number. Assuming 0.\n";
         return 0;
     }
 }

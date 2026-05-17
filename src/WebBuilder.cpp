@@ -72,7 +72,25 @@ vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
         }
     }
 
-    // 3. Assign sequential IDs (0-based) — enables O(1) access via webs[id]
+    // 3. Post-processing: Fuse L+ and L- into L (neutral point \0)
+    for (auto& w : finalWebs) {
+        vector<ProgramPoint> toRemove;
+        vector<ProgramPoint> toAdd;
+
+        for (const auto& pp : w.points) {
+            if (pp.marker == '+' && w.points.count({pp.line, '-'})) {
+                toRemove.push_back({pp.line, '+'});
+                toRemove.push_back({pp.line, '-'});
+                if (!w.points.count({pp.line, '\0'}))
+                    toAdd.push_back({pp.line, '\0'});
+            }
+        }
+        for (const auto& pp : toRemove) w.points.erase(pp);
+        for (const auto& pp : toAdd)    w.points.insert(pp);
+        // lineSet remains unchanged
+    }
+
+    // 4. Assign sequential IDs (0-based) — enables O(1) access via webs[id]
     int nextId = 0;
     for (auto& w : finalWebs) {
         w.id = nextId++;

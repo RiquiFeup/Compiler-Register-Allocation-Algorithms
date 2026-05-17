@@ -130,13 +130,6 @@ void Menu::showSuccess(const string &msg) const
     cout << "\n  [V] " << msg << "\n";
 }
 
-/** @brief Prints a "not implemented" notice and waits for Enter. */
-void Menu::showNotImplemented() const
-{
-    cout << "\n  [~] Not implemented yet.\n";
-    waitEnter();
-}
-
 /** @brief Blocks until the user presses Enter. */
 void Menu::waitEnter() const
 {

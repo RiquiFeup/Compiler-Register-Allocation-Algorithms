@@ -115,6 +115,20 @@ void WebSplitting::executeSplit(std::vector<Web> &currentWebs, int webIdx, int c
         currentWebs[i].id = i;
 }
 
+/**
+ * @brief Run greedy coloring with splitting on currentWebs.
+ * 
+ * Algorithm flow:
+ * 1. Incrementally attempts splits from s = 0 up to maxSplits.
+ * 2. In each iteration, attempts graph coloring using ColorGraph::colorGraph.
+ * 3. If feasible, returns immediately.
+ * 4. If not feasible and s == maxSplits, aborts and returns infeasible.
+ * 5. Otherwise, finds the best web to split based on score (removed interferences),
+ *    gap properties, degree, and tiebreakers.
+ * 6. Executes the split, updating the webs list, increments s, and retries coloring.
+ * 
+ * @complexity O(S * W * E), where S is maxSplits, W is number of webs, and E is edges.
+ */
 AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWebs, int numRegisters, int maxSplits)
 {
     AllocationResult finalResult;
@@ -142,7 +156,7 @@ AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWeb
         }
 
         // Find the best (web, cutLine) 
-        int bestWebIdx = -1;
+        int bestWebId = -1;
         int bestCutLine = -1;
 
         int bestScore = INT_MIN;
@@ -177,6 +191,9 @@ AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWeb
                         if (wDegree > bestDegree) {
                             isBetter = true;
                         }
+                        else if (wDegree == bestDegree && w.id < bestWebId) {
+                            isBetter = true;
+                        }
                     }
                 }
 
@@ -185,21 +202,20 @@ AllocationResult WebSplitting::allocateWithSplitting(std::vector<Web> currentWeb
                     bestScore = sc;
                     bestIsGap = gap;
                     bestDegree = wDegree;
-                    bestWebIdx = w.id;
+                    bestWebId = w.id;
                     bestCutLine = cutLine;
                 }
             }
         }
 
-        if (bestWebIdx == -1)
+        if (bestWebId == -1)
         {
             // Every high-degree web is contiguous 
-            finalResult = ColorGraph::colorGraph(currentWebs, ig, numRegisters);
-            finalResult.splits = splitsRecord;
+            finalResult = result;
             break;
         }
 
-        executeSplit(currentWebs, bestWebIdx, bestCutLine, splitsRecord);
+        executeSplit(currentWebs, bestWebId, bestCutLine, splitsRecord);
     }
 
     return finalResult;

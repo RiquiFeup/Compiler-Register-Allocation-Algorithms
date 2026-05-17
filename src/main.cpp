@@ -131,12 +131,6 @@ int main(int argc, char *argv[])
         break;
         }
 
-        // Once algorithms are implemented, replace the block above with:
-        //
-        //   Menu menu;
-        //   AllocationResult result = menu.runBatch(data);
-        //   menu.writeOutput(result, outputFile);
-
         return 0;
     }
 

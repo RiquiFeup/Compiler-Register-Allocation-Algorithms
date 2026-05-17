@@ -19,6 +19,8 @@ public:
      * @param numRegisters  Number of available physical registers.
      * @param maxSplits     Maximum number of web splits allowed.
      * @return              The final allocation outcome.
+     *
+     * @complexity O(S * W * E), where S is maxSplits, W is number of webs, and E is edges.
      */
     static AllocationResult allocateWithSplitting(std::vector<Web> webs, int numRegisters, int maxSplits);
 

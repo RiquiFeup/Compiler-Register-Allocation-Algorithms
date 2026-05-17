@@ -57,9 +57,6 @@ private:
     /** @brief Prints a success message (no wait). */
     void showSuccess(const std::string &msg) const;
 
-    /** @brief Prints a "not yet implemented" notice and waits for Enter. */
-    void showNotImplemented() const;
-
     /** @brief Flushes stdin and blocks until the user presses Enter. */
     void waitEnter() const;
 
@@ -90,7 +87,6 @@ private:
 
     /**
      * @brief [T2.2] Register allocation with web spilling (up to K webs).
-     *        Not implemented yet → shows stub message.
      */
     void handleSpillingAllocation() const;
 
@@ -101,7 +97,6 @@ private:
 
     /**
      * @brief [T2.4] Custom / free register allocation algorithm.
-     *        Not implemented yet → shows stub message.
      */
     void handleFreeAllocation() const;
 };

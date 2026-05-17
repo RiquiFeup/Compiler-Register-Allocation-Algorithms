@@ -5,19 +5,21 @@
 #include <vector>
 
 /**
- * @brief Algoritmo de alocação de registos com Spilling (T2.2).
+ * @brief Register allocation algorithm with Web Spilling (T2.2).
  */
 class WebSpilling
 {
 public:
     /**
-     * @brief Executa a coloração gulosa com web spilling (até maxSpills webs).
+     * @brief Executes greedy coloring with web spilling (up to maxSpills).
      *
-     * @param currentWebs   Vector de webs construído por WebBuilder::buildWebs().
-     *                      Passado por valor para não modificar os webs originais do caller.
-     * @param numRegisters  Número de registos físicos disponíveis (K).
-     * @param maxSpills     Número máximo de spills permitidos (s).
-     * @return              O resultado final da alocação.
+     * @param currentWebs   Vector of webs built by WebBuilder::buildWebs().
+     *                      Passed by value so caller's original webs are not modified.
+     * @param numRegisters  Number of physical registers available (K).
+     * @param maxSpills     Maximum number of spills allowed (s).
+     * @return              The final allocation outcome.
+     *
+     * @complexity O(S * W^2 * N), where S is maxSpills, W is number of webs, and N is registers.
      */
     static AllocationResult allocateWithSpilling(std::vector<Web> currentWebs, int numRegisters, int maxSpills);
 };

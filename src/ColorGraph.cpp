@@ -34,7 +34,7 @@ int ColorGraph::effectiveDegree(int webId,
  * Called only when no node has effective degree < N, so we must spill
  * something to make progress.
  */
-int ColorGraph::pickSpillCandidate(const vector<bool>&  active,
+int ColorGraph::pickHighestDegreeNode(const vector<bool>&  active,
                                     const vector<Web>&   webs,
                                     const InterferenceGraph& ig)
 {
@@ -68,7 +68,7 @@ int ColorGraph::pickSpillCandidate(const vector<bool>&  active,
  *
  *   b. If no node with degree < N was found but active nodes remain, we are
  *      stuck: every remaining node has degree ≥ N.  We spill the
- *      highest-degree active node (heuristic — see pickSpillCandidate), mark
+ *      highest-degree active node (heuristic — see pickHighestDegreeNode), mark
  *      it inactive and set its reg = -2 (memory).  The loop restarts; the
  *      spill reduces the effective degrees of its neighbours so eventually a
  *      node will have degree < N.
@@ -94,7 +94,8 @@ int ColorGraph::pickSpillCandidate(const vector<bool>&  active,
  *   - reg >= 0  → assigned register
  *   - reg == -2 → spilled (memory)
  *   Count distinct non-negative register values for registersUsed.
- *   feasible = (no web was spilled).
+ *   feasible = true  -> coloring succeeded for all non-pre-spilled webs
+ *   feasible = false -> coloring required spills beyond the available budget
  */
 AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
                                          const InterferenceGraph& ig,
@@ -121,21 +122,21 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
 
     while (remaining > 0) {
 
-        // Try to find a node with effective degree < N
-        bool pushed = false;
-        for (int i = 0; i < W && !pushed; ++i) {
+        // Try to find nodes with effective degree < N
+        bool pushedAny = false;
+        for (int i = 0; i < W; ++i) {
             if (!active[i]) continue;
+            // evaluate effective degree taking into account newly pushed nodes in this pass
             if (effectiveDegree(i, ig, active) < N) {
                 colorStack.push(i);
                 active[i] = false;
                 --remaining;
-                pushed = true;
-                i = -1; 
+                pushedAny = true;
             }
         }
 
-        if (!pushed && remaining > 0) {
-            int victim = pickSpillCandidate(active, webs, ig);
+        if (!pushedAny && remaining > 0) {
+            int victim = pickHighestDegreeNode(active, webs, ig);
             if (victim == -1) break; 
             reg[victim]    = -2; // spill marker
             active[victim] = false;

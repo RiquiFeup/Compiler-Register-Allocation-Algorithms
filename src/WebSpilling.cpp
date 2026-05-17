@@ -3,6 +3,19 @@
 #include "../include/InterferenceGraph.h"
 #include <climits>
 
+/**
+ * @brief Executes greedy coloring with web spilling (up to maxSpills).
+ * 
+ * Algorithm flow:
+ * 1. Incrementally attempts spills from s = 0 up to maxSpills.
+ * 2. In each iteration, attempts graph coloring using ColorGraph::colorGraph.
+ * 3. Checks if the number of spilled webs equals s. If so, allocation is feasible.
+ * 4. If not feasible and s == maxSpills, aborts and returns infeasible.
+ * 5. Otherwise, selects the best candidate to spill based on degree and cost,
+ *    marks it as spilled, increments s, and retries coloring.
+ * 
+ * @complexity O(S * W^2 * N), where S is maxSpills, W is number of webs, and N is registers.
+ */
 AllocationResult WebSpilling::allocateWithSpilling(std::vector<Web> currentWebs, int numRegisters, int maxSpills)
 {
     int s = 0;
@@ -83,7 +96,7 @@ AllocationResult WebSpilling::allocateWithSpilling(std::vector<Web> currentWebs,
 
                 if (update)
                 {
-                    bestIdx = i;
+                    bestIdx = (int)i;
                     bestCost = cost;
                     bestDegree = degree;
                     bestId = w.id;

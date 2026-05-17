@@ -90,7 +90,7 @@ private:
      *
      * @complexity O(W · degree_max)
      */
-    static int pickSpillCandidate(
+    static int pickHighestDegreeNode(
         const std::vector<bool>& active,
         const std::vector<Web>&  webs,
         const InterferenceGraph& ig
