@@ -1,0 +1,19 @@
+# Total number of webs followed by the listing of the program points of each one
+# program points in each web are sorted in ascending order
+webs: 7
+web0: 2+,3-
+web1: 3+,4-
+web2: 4+,5-
+web3: 1+
+web4: 2-
+web5: 1
+web6: 5+,6-
+# Total number of registers used, followed by assignment to webs
+registers: 0
+M: web0
+M: web1
+M: web2
+M: web3
+M: web4
+M: web5
+M: web6

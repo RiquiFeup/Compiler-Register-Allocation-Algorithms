@@ -1,0 +1,16 @@
+PROJECT_NAME           = "Compiler Register Allocation Algorithms"
+PROJECT_BRIEF          = "Project 2 for Design of Algorithms (DA)"
+OUTPUT_DIRECTORY       = docs/doxygen
+INPUT                  = include/ src/
+RECURSIVE              = YES
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+MACRO_EXPANSION        = YES
+WARN_IF_UNDOCUMENTED   = YES
+QUIET                  = YES
+HTML_EXTRA_STYLESHEET  = 
+ALIASES                = "complexity=\par Complexity:\n"
