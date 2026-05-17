@@ -369,7 +369,7 @@ void Menu::handleFreeAllocation() const
     printHeader();
     cout << "  -- Free Allocation Algorithm (T2.4) --\n";
 
-    AllocationResult result = Free::runFree(data);
+    AllocationResult result = Free::runFree(webs, data.config.registers);
 
     printAllocationResult(result);
     writeOutput(result, data.config.outputFile);

@@ -72,19 +72,34 @@ vector<Web> WebBuilder::buildWebs(const vector<LiveRange>& liveRanges) {
         }
     }
 
-    // 3. Post-processing: Fuse L+ and L- into L (neutral point \0)
+    // 3. Post-processing: keep only one ProgramPoint per line when markers overlap.
     for (auto& w : finalWebs) {
         vector<ProgramPoint> toRemove;
         vector<ProgramPoint> toAdd;
+        map<int, set<char>> markersByLine;
 
         for (const auto& pp : w.points) {
-            if (pp.marker == '+' && w.points.count({pp.line, '-'})) {
-                toRemove.push_back({pp.line, '+'});
-                toRemove.push_back({pp.line, '-'});
-                if (!w.points.count({pp.line, '\0'}))
-                    toAdd.push_back({pp.line, '\0'});
+            markersByLine[pp.line].insert(pp.marker);
+        }
+
+        for (const auto& entry : markersByLine) {
+            int line = entry.first;
+            const set<char>& markers = entry.second;
+            bool hasNeutral = markers.count('\0') > 0;
+            bool hasDef = markers.count('+') > 0;
+            bool hasLastUse = markers.count('-') > 0;
+
+            if (hasNeutral && (hasDef || hasLastUse)) {
+                toRemove.push_back({line, '+'});
+                toRemove.push_back({line, '-'});
+            }
+            else if (hasDef && hasLastUse) {
+                toRemove.push_back({line, '+'});
+                toRemove.push_back({line, '-'});
+                toAdd.push_back({line, '\0'});
             }
         }
+
         for (const auto& pp : toRemove) w.points.erase(pp);
         for (const auto& pp : toAdd)    w.points.insert(pp);
         // lineSet remains unchanged

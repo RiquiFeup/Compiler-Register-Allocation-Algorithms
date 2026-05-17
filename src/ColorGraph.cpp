@@ -4,6 +4,7 @@
 #include <set>
 #include <stack>
 #include <iostream>
+#include <stdexcept>
 
 using namespace std;
 
@@ -164,10 +165,9 @@ AllocationResult ColorGraph::colorGraph(vector<Web>         webs,
         }
 
         if (chosen == -1) {
-            reg[id] = -2;
-        } else {
-            reg[id] = chosen;
+            throw logic_error("ColorGraph invariant failed: no color available in Phase 2");
         }
+        reg[id] = chosen;
     }
 
     AllocationResult result;

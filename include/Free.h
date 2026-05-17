@@ -13,15 +13,16 @@
 class Free {
 public:
     /**
-     * @brief Executes the custom Free algorithm on the parsed data.
+     * @brief Executes the custom Free algorithm on already built webs.
      *
-     * @param data Parsed input containing live ranges and available registers.
+     * @param webs         Vector of webs built by WebBuilder::buildWebs().
+     * @param numRegisters Number of physical registers available.
      * @return     The result of the register allocation.
      * 
      * @complexity O(W^2 * (V^2 + E)), where W is the number of max splits/spills, 
      *             V is the number of webs, and E is the number of edges.
      */
-    static AllocationResult runFree(const ParseResult& data);
+    static AllocationResult runFree(std::vector<Web> webs, int numRegisters);
 };
 
 #endif // FREE_H

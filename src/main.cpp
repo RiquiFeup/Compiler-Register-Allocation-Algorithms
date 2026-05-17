@@ -119,7 +119,7 @@ int main(int argc, char *argv[])
         case AlgorithmType::FREE:
         {
             cerr << "[INFO] Free allocation (T2.4)\n";
-            AllocationResult result = Free::runFree(data);
+            AllocationResult result = Free::runFree(webs, data.config.registers);
             Menu::writeOutput(result, outputFile);
             if (!result.feasible)
                 cerr << "Warning: Register allocation was not feasible with " 
